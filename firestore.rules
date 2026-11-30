@@ -40,12 +40,25 @@ service cloud.firestore {
       allow write: if sudahMasuk() && request.auth.uid == uid;
     }
 
+    // Pembeli boleh mengurangi stok saat checkout, tetapi tidak boleh
+    // menambah stok atau mengubah field master data lainnya.
+    function stokBerkurang() {
+      return sudahMasuk()
+             && request.resource.data.diff(resource.data)
+                   .affectedKeys()
+                   .hasOnly(['stok'])
+             && request.resource.data.stok is int
+             && request.resource.data.stok >= 0
+             && request.resource.data.stok <= resource.data.stok;
+    }
+
     match /cases/{idCase} {
       allow read: if sudahMasuk();
-      // Seed 4 case awal boleh dilakukan pengguna login pertama.
-      // Perubahan/delete master data hanya admin.
+      // Seed produk awal boleh dilakukan pengguna login pertama.
+      // Ubah data master hanya admin; pembeli hanya mengurangi stok.
       allow create: if sudahMasuk();
-      allow update, delete: if adminEmail();
+      allow update: if adminEmail() || stokBerkurang();
+      allow delete: if adminEmail();
     }
 
     // Admin hanya boleh mengubah field status (dan jejak audit) dari dashboard.

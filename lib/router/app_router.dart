@@ -206,7 +206,8 @@ GoRouter createRouter(
       ),
       GoRoute(
         path: '/checkout',
-        builder: (context, state) => const CheckoutPage(),
+        builder: (context, state) =>
+            CheckoutPage(kurangiStokLokal: !firebaseMode),
       ),
       GoRoute(
         path: '/konfirmasi/:orderId',

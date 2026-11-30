@@ -226,7 +226,8 @@ class _DaftarMock extends StatelessWidget {
       final statusLabel = _label(o.status);
       final lolosStatus =
           filterStatus == 'Semua' || statusLabel == filterStatus;
-      final teks = '${o.id} ${o.customerName} ${o.items.first.caseName}';
+      final namaCase = o.items.isEmpty ? 'Pesanan kosong' : o.items.first.caseName;
+      final teks = '${o.id} ${o.customerName} $namaCase';
       return lolosStatus && cocok(teks);
     }).toList();
 
@@ -244,7 +245,7 @@ class _DaftarMock extends StatelessWidget {
       itemBuilder: (context, index) {
         final o = semua[index];
         return _Kartu(
-          judul: o.items.first.caseName,
+          judul: o.items.isEmpty ? 'Pesanan kosong' : o.items.first.caseName,
           subtitle:
               '${o.id} · ${o.customerName}\n${o.items.fold(0, (s, i) => s + i.quantity)} unit',
           total: formatRupiah(o.total),

@@ -44,9 +44,52 @@ class FirestoreOrderRepository implements OrderRepository {
     // ID dokumen dibuat Firestore (bukan ORD-... lokal) agar dua pelanggan
     // yang checkout bersamaan tidak saling menimpa.
     final doc = _orders.doc();
-    await doc.set(<String, dynamic>{
-      ...dataCheckoutFirestore(order: order, uid: uid, docId: doc.id),
-      'dibuat_pada': FieldValue.serverTimestamp(),
+
+    // Satu transaksi: cek stok → tulis pesanan → kurangi stok.
+    // Bila stok tidak cukup, seluruh operasi dibatalkan (tidak ada order
+    // yang tersimpan tanpa stok yang berkurang).
+    final jumlahPerCase = <DocumentReference<Map<String, dynamic>>, int>{};
+    for (final item in order.items) {
+      if (item.caseId.isEmpty) continue;
+      final ref = _db.collection('cases').doc(item.caseId);
+      jumlahPerCase[ref] = (jumlahPerCase[ref] ?? 0) + item.quantity;
+    }
+
+    await _db.runTransaction((transaction) async {
+      final entri = jumlahPerCase.entries.toList();
+      final snapshot = <DocumentSnapshot<Map<String, dynamic>>>[];
+      for (final e in entri) {
+        snapshot.add(await transaction.get(e.key));
+      }
+
+      for (var i = 0; i < entri.length; i++) {
+        if (!snapshot[i].exists) {
+          throw StateError(
+            'Produk ${entri[i].key.id} tidak ditemukan. Silakan refresh katalog.',
+          );
+        }
+        final data = snapshot[i].data() ?? <String, dynamic>{};
+        final stok = (data['stok'] as num?)?.toInt() ?? 0;
+        final diminta = entri[i].value;
+        if (stok < diminta) {
+          final nama = (data['nama_case'] as String?) ?? entri[i].key.id;
+          throw StateError(
+            'Stok $nama tidak cukup (ternyata $stok, diminta $diminta).',
+          );
+        }
+      }
+
+      transaction.set(doc, <String, dynamic>{
+        ...dataCheckoutFirestore(order: order, uid: uid, docId: doc.id),
+        'dibuat_pada': FieldValue.serverTimestamp(),
+      });
+
+      for (final e in entri) {
+        transaction.update(
+          e.key,
+          <String, dynamic>{'stok': FieldValue.increment(-e.value)},
+        );
+      }
     });
 
     return order.copyWith(id: doc.id);

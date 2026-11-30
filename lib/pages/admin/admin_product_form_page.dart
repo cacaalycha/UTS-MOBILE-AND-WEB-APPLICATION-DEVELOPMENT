@@ -7,6 +7,7 @@ import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
 import '../../core/utils/validators.dart';
 import '../../models/case_model.dart';
+import '../../models/iphone_model.dart';
 import '../../providers/product_provider.dart';
 import '../../widgets/components/buttons.dart';
 
@@ -115,16 +116,45 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
       return;
     }
 
+    final products = context.read<ProductProvider>();
+
+    // Cutout kamera harus sesuai dengan layout perangkat yang dipilih,
+    // kalau tidak produk tidak akan pernah lolos Compatibility Checker.
+    if (_cutoutType != 'universal') {
+      final salah = _compatibleIds
+          .map(products.iphoneById)
+          .whereType<IphoneModel>()
+          .where((model) => model.cameraLayout != _cutoutType)
+          .map((model) => model.displayName)
+          .toList();
+      if (salah.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Cutout ${_cutoutLabel(_cutoutType)} tidak cocok untuk: '
+              '${salah.take(3).join(', ')}.',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
     setState(() => _isSaving = true);
 
-    final products = context.read<ProductProvider>();
     final existing = widget.caseId == null
         ? null
         : products.caseById(widget.caseId!);
 
+    var idBaru = '';
+    if (existing == null) {
+      do {
+        idBaru = 'c${DateTime.now().microsecondsSinceEpoch}';
+      } while (products.caseById(idBaru) != null);
+    }
+
     final caseItem = CaseModel(
-      id: existing?.id ??
-          'c${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+      id: existing?.id ?? idBaru,
       name: _nameController.text.trim(),
       brand: _brandController.text.trim(),
       price: double.tryParse(_priceController.text.trim()) ?? 0,
@@ -235,11 +265,11 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
                               controller: _priceController,
                               keyboardType: TextInputType.number,
                               validator: (value) {
-                                final parsed = double.tryParse(
+                                final parsed = int.tryParse(
                                   value?.trim() ?? '',
                                 );
                                 if (parsed == null || parsed <= 0) {
-                                  return 'Harga harus lebih dari 0.';
+                                  return 'Harga harus berupa angka bulat > 0.';
                                 }
                                 return null;
                               },

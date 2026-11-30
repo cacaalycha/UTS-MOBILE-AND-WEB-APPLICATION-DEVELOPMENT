@@ -9,12 +9,17 @@ import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/order_provider.dart';
+import '../../providers/product_provider.dart';
 import '../../widgets/components/buttons.dart';
 import '../../widgets/components/empty_state.dart';
 
 /// Halaman Checkout (H6b) — halaman yang belum ada wireframe-nya di Minggu 4.
 class CheckoutPage extends StatefulWidget {
-  const CheckoutPage({super.key});
+  const CheckoutPage({super.key, this.kurangiStokLokal = false});
+
+  /// Mode prototipe tanpa Firebase: stok dikurangi di memori setelah checkout.
+  /// Mode Firebase sudah mengurangi stok di dalam transaksi Firestore.
+  final bool kurangiStokLokal;
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -56,21 +61,45 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     setState(() => _isSubmitting = true);
 
-    final order = await context.read<OrderProvider>().createOrder(
-      cartItems: cart.items,
-      shippingCost: cart.shippingCost,
-      customerName: _nameController.text.trim(),
-      customerPhone: _phoneController.text.trim(),
-      shippingAddress: _addressController.text.trim(),
-      paymentMethod: _paymentMethod,
-      note: _noteController.text.trim(),
-    );
+    final orderProvider = context.read<OrderProvider>();
+    final products = context.read<ProductProvider>();
 
-    await cart.clear();
+    try {
+      final order = await orderProvider.createOrder(
+        cartItems: cart.items,
+        shippingCost: cart.shippingCost,
+        customerName: _nameController.text.trim(),
+        customerPhone: _phoneController.text.trim(),
+        shippingAddress: _addressController.text.trim(),
+        paymentMethod: _paymentMethod,
+        note: _noteController.text.trim(),
+      );
 
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
-    context.go('/konfirmasi/${order.id}');
+      if (widget.kurangiStokLokal) {
+        await products.kurangiStokLokal(cart.items);
+      }
+      // Stok di Firestore berubah saat checkout, jadi muat ulang katalog
+      // supaya jumlah stok yang ditampilkan selalu sesuai.
+      await products.loadInitialData();
+      await cart.clear();
+
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      context.go('/konfirmasi/${order.id}');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      final pesan = error
+          .toString()
+          .replaceFirst('StateError: ', '')
+          .replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal membuat pesanan: $pesan'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   @override

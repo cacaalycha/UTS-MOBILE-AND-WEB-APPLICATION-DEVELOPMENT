@@ -97,9 +97,11 @@ class OrderProvider extends ChangeNotifier {
 
   String _generateOrderId(DateTime now) {
     String two(int value) => value.toString().padLeft(2, '0');
-    final date =
-        '${now.year}${two(now.month)}${two(now.day)}';
-    final sequence = (_orders.length + 1).toString().padLeft(3, '0');
+    final date = '${now.year}${two(now.month)}${two(now.day)}';
+    // Pakai waktu mikro detik agar ID tidak bentrok setelah pesanan dihapus.
+    final sequence = (now.microsecondsSinceEpoch % 1000000)
+        .toString()
+        .padLeft(6, '0');
     return 'ORD-$date-$sequence';
   }
 }
