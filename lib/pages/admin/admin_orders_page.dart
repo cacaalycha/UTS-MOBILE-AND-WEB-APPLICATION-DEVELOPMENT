@@ -259,12 +259,14 @@ class _DaftarMock extends StatelessWidget {
 
 String _label(OrderStatus status) => switch (status) {
       OrderStatus.diproses => statusDiproses,
+      OrderStatus.dikirim => statusDikirim,
       OrderStatus.selesai => statusSelesai,
       OrderStatus.dibatalkan => statusDibatalkan,
     };
 
 OrderStatus? _dariLabel(String label) => switch (label) {
       statusDiproses => OrderStatus.diproses,
+      statusDikirim => OrderStatus.dikirim,
       statusSelesai => OrderStatus.selesai,
       statusDibatalkan => OrderStatus.dibatalkan,
       _ => null,

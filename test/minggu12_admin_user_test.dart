@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:case_iphone_caca/data/data_simulasi.dart';
+import 'package:case_iphone_caca/models/order_model.dart';
 import 'package:case_iphone_caca/pages/profil/profil_page.dart';
 import 'package:case_iphone_caca/pages/profil/ubah_profil_page.dart';
 import 'package:case_iphone_caca/services/layanan_data.dart';
@@ -96,5 +97,11 @@ void main() {
 
     expect(find.text('Vanya'), findsWidgets);
     expect(find.text('Simpan Perubahan'), findsOneWidget);
+  });
+
+  test('status Dikirim tersedia untuk admin dan pelanggan', () {
+    expect(daftarStatusAdmin, contains(statusDikirim));
+    expect(OrderStatus.fromName('dikirim'), OrderStatus.dikirim);
+    expect(OrderStatus.dikirim.label, 'Dikirim');
   });
 }

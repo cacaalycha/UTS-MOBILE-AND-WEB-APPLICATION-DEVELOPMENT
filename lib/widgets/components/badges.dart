@@ -17,6 +17,8 @@ class StatusBadge extends StatelessWidget {
         return AppColors.success;
       case OrderStatus.diproses:
         return AppColors.pending;
+      case OrderStatus.dikirim:
+        return AppColors.primaryDark;
       case OrderStatus.dibatalkan:
         return AppColors.error;
     }
@@ -27,6 +29,8 @@ class StatusBadge extends StatelessWidget {
       case OrderStatus.selesai:
       case OrderStatus.diproses:
         return AppColors.textPrimary;
+      case OrderStatus.dikirim:
+        return AppColors.textOnPrimary;
       case OrderStatus.dibatalkan:
         return AppColors.textOnPrimary;
     }
@@ -38,6 +42,8 @@ class StatusBadge extends StatelessWidget {
         return Icons.check_circle_outline;
       case OrderStatus.diproses:
         return Icons.schedule_outlined;
+      case OrderStatus.dikirim:
+        return Icons.local_shipping_outlined;
       case OrderStatus.dibatalkan:
         return Icons.cancel_outlined;
     }

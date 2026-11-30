@@ -1,6 +1,7 @@
 /// Status pesanan.
 enum OrderStatus {
   diproses('Diproses'),
+  dikirim('Dikirim'),
   selesai('Selesai'),
   dibatalkan('Dibatalkan');
 

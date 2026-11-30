@@ -187,13 +187,16 @@ List<String> _listString(dynamic nilai) {
 /// bentrok, sepadan dengan `status != 'ditolak'` pada modul RoomBook.
 const String statusMenunggu = 'Menunggu';
 const String statusDiproses = 'Diproses';
+const String statusDikirim = 'Dikirim';
 const String statusSelesai = 'Selesai';
 const String statusDibatalkan = 'Dibatalkan';
 
 /// Status yang boleh ditetapkan admin dari dashboard.
+/// Urutan alur: Menunggu → Diproses → Dikirim → Selesai (atau Dibatalkan).
 const List<String> daftarStatusAdmin = [
   statusMenunggu,
   statusDiproses,
+  statusDikirim,
   statusSelesai,
   statusDibatalkan,
 ];
