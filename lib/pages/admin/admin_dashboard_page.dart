@@ -223,14 +223,6 @@ class AdminDashboardPage extends StatelessWidget {
                     icon: Icons.receipt_long_outlined,
                     onPressed: () => context.go('/admin/pesanan'),
                   ),
-                  if (tampilkanPintasanFirestore) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    SecondaryButton(
-                      label: 'Praktikum Minggu 10 — Firestore',
-                      icon: Icons.cloud_outlined,
-                      onPressed: () => context.go('/firestore'),
-                    ),
-                  ],
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     tampilkanPintasanFirestore

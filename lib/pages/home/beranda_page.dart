@@ -20,8 +20,8 @@ class BerandaPage extends StatelessWidget {
     this.tampilkanPintasanFirestore = false,
   });
 
-  /// Menampilkan kartu pintasan praktikum Minggu 10 hanya pada mode Firebase.
-  /// Default `false` supaya 26 test lama dan demo UTS tidak berubah.
+  /// Menampilkan kartu Profil Saya hanya pada mode Firebase.
+  /// Default `false` supaya test lama dan demo UTS tidak berubah.
   final bool tampilkanPintasanFirestore;
 
   @override
@@ -73,8 +73,6 @@ class BerandaPage extends StatelessWidget {
 
                   if (tampilkanPintasanFirestore) ...[
                     _PintasanProfil(),
-                    const SizedBox(height: AppSpacing.xs),
-                    _PintasanFirestore(),
                     const SizedBox(height: AppSpacing.md),
                   ],
 
@@ -228,58 +226,6 @@ class _PintasanProfil extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'Nama, email, peran, dan jumlah pesanan dari Firestore.',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PintasanFirestore extends StatelessWidget {
-  const _PintasanFirestore();
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.primarySurface,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        onTap: () => context.push('/firestore'),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.cloud_done_outlined,
-                  color: AppColors.primaryDark, size: 28),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Praktikum Minggu 10 · Cloud Firestore',
-                      style: AppTypography.caption
-                          .copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'users · cases · orders — data real-time & bertahan setelah refresh.',
                       style: AppTypography.caption.copyWith(
                         fontSize: 13,
                         color: AppColors.textSecondary,

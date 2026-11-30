@@ -44,7 +44,7 @@ class BerandaFirestorePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cloud Firestore · Minggu 10'),
+        title: const Text('Cloud Firestore'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Kembali ke Beranda',

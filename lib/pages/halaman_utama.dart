@@ -108,10 +108,9 @@ class HalamanUtama extends StatelessWidget {
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Text(
-                    'Coba refresh browser: sesi login tetap tersimpan oleh '
-                    'Firebase Authentication. Data katalog dan keranjang '
-                    'masih hilang karena belum memakai Firestore — itulah '
-                    'pekerjaan Minggu 10.',
+                    'Sesi login tetap tersimpan setelah browser di-refresh. '
+                    'Katalog, keranjang, dan pesanan kini tersinkron dengan '
+                    'Firestore.',
                     style: tema.textTheme.bodyMedium
                         ?.copyWith(color: AppColors.textSecondary),
                   ),
