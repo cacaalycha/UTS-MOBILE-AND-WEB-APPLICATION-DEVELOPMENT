@@ -15,6 +15,7 @@ class StatusBadge extends StatelessWidget {
     switch (status) {
       case OrderStatus.selesai:
         return AppColors.success;
+      case OrderStatus.menunggu:
       case OrderStatus.diproses:
         return AppColors.pending;
       case OrderStatus.dikirim:
@@ -27,6 +28,7 @@ class StatusBadge extends StatelessWidget {
   Color get _foreground {
     switch (status) {
       case OrderStatus.selesai:
+      case OrderStatus.menunggu:
       case OrderStatus.diproses:
         return AppColors.textPrimary;
       case OrderStatus.dikirim:
@@ -40,6 +42,8 @@ class StatusBadge extends StatelessWidget {
     switch (status) {
       case OrderStatus.selesai:
         return Icons.check_circle_outline;
+      case OrderStatus.menunggu:
+        return Icons.hourglass_top_outlined;
       case OrderStatus.diproses:
         return Icons.schedule_outlined;
       case OrderStatus.dikirim:

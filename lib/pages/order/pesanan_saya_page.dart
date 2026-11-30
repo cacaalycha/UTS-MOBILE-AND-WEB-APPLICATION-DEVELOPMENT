@@ -29,7 +29,7 @@ class _PesananSayaPageState extends State<PesananSayaPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -49,6 +49,7 @@ class _PesananSayaPageState extends State<PesananSayaPage>
           controller: _tabController,
           tabs: const [
             Tab(text: 'Semua'),
+            Tab(text: 'Menunggu'),
             Tab(text: 'Diproses'),
             Tab(text: 'Dikirim'),
             Tab(text: 'Selesai'),
@@ -70,6 +71,13 @@ class _PesananSayaPageState extends State<PesananSayaPage>
                           controller: _tabController,
                           children: [
                             _OrderList(orders: orderProvider.byStatus(null)),
+                            _OrderList(
+                              orders:
+                                  orderProvider.byStatus(OrderStatus.menunggu),
+                              emptyTitle: 'Belum ada pesanan menunggu',
+                              emptyMessage:
+                                  'Pesanan baru akan muncul di tab ini sampai admin memprosesnya.',
+                            ),
                             _OrderList(
                               orders:
                                   orderProvider.byStatus(OrderStatus.diproses),

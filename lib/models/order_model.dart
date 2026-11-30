@@ -1,5 +1,6 @@
 /// Status pesanan.
 enum OrderStatus {
+  menunggu('Menunggu'),
   diproses('Diproses'),
   dikirim('Dikirim'),
   selesai('Selesai'),
@@ -13,6 +14,14 @@ enum OrderStatus {
     return OrderStatus.values.firstWhere(
       (status) => status.name == name,
       orElse: () => OrderStatus.diproses,
+    );
+  }
+
+  /// Label yang dipakai di dokumen Firestore (`status`) dan di UI admin.
+  static OrderStatus fromLabel(String label) {
+    return OrderStatus.values.firstWhere(
+      (status) => status.label.toLowerCase() == label.trim().toLowerCase(),
+      orElse: () => OrderStatus.menunggu,
     );
   }
 }
@@ -93,8 +102,8 @@ class OrderModel {
   int get totalQuantity =>
       items.fold(0, (sum, item) => sum + item.quantity);
 
-  OrderModel copyWith({OrderStatus? status}) => OrderModel(
-    id: id,
+  OrderModel copyWith({String? id, OrderStatus? status}) => OrderModel(
+    id: id ?? this.id,
     orderDate: orderDate,
     items: items,
     subtotal: subtotal,

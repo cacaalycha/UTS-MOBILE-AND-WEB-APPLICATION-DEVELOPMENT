@@ -66,7 +66,8 @@ class OrderProvider extends ChangeNotifier {
       subtotal: subtotal,
       shippingCost: shippingCost,
       total: subtotal + shippingCost,
-      status: OrderStatus.diproses,
+      // Sama dengan Security Rules: pesanan baru berstatus Menunggu.
+      status: OrderStatus.menunggu,
       customerName: customerName,
       customerPhone: customerPhone,
       shippingAddress: shippingAddress,

@@ -296,6 +296,13 @@ class PesananFirestore {
     this.catatan = '',
     this.dibuatPada,
     this.diubahPada,
+    this.namaPelanggan = '',
+    this.nomorTelepon = '',
+    this.alamatPengiriman = '',
+    this.metodePembayaran = '',
+    this.subtotal,
+    this.ongkir,
+    this.daftarItem = const <Map<String, dynamic>>[],
   });
 
   final String idPesanan;
@@ -325,6 +332,16 @@ class PesananFirestore {
   /// Berbeda dengan `dibuatPada` yang tidak boleh berubah.
   final DateTime? diubahPada;
 
+  /// Data tambahan dari checkout keranjang (Minggu 12). Dokumen lama dari
+  /// form Firestore Minggu 10 tidak memilikinya, jadi bernilai kosong/default.
+  final String namaPelanggan;
+  final String nomorTelepon;
+  final String alamatPengiriman;
+  final String metodePembayaran;
+  final double? subtotal;
+  final double? ongkir;
+  final List<Map<String, dynamic>> daftarItem;
+
   /// Menu Ubah/Hapus hanya aktif untuk pesanan berstatus Menunggu.
   /// Sama dengan `resource.data.status == 'Menunggu'` pada Security Rules.
   bool get bisaDiubah =>
@@ -345,6 +362,13 @@ class PesananFirestore {
         'catatan': catatan,
         'dibuat_pada': dibuatPada?.toIso8601String(),
         'diubah_pada': diubahPada?.toIso8601String(),
+        'nama_pelanggan': namaPelanggan,
+        'nomor_telepon': nomorTelepon,
+        'alamat_pengiriman': alamatPengiriman,
+        'metode_pembayaran': metodePembayaran,
+        'subtotal': subtotal,
+        'ongkir': ongkir,
+        'items': daftarItem,
       };
 
   factory PesananFirestore.fromMap(
@@ -366,6 +390,18 @@ class PesananFirestore {
         catatan: (map['catatan'] as String?) ?? '',
         dibuatPada: bacaWaktu(map['dibuat_pada']),
         diubahPada: bacaWaktu(map['diubah_pada']),
+        namaPelanggan: (map['nama_pelanggan'] as String?) ?? '',
+        nomorTelepon: (map['nomor_telepon'] as String?) ?? '',
+        alamatPengiriman: (map['alamat_pengiriman'] as String?) ?? '',
+        metodePembayaran: (map['metode_pembayaran'] as String?) ?? '',
+        subtotal: (map['subtotal'] as num?)?.toDouble(),
+        ongkir: (map['ongkir'] as num?)?.toDouble(),
+        daftarItem: (map['items'] is List)
+            ? (map['items'] as List)
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList()
+            : const <Map<String, dynamic>>[],
       );
 }
 

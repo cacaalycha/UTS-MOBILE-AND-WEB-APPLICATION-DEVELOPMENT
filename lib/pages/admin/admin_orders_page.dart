@@ -152,7 +152,8 @@ class _DaftarFirestore extends StatelessWidget {
           final lolosStatus =
               filterStatus == 'Semua' || p.status == filterStatus;
           final teks =
-              '${p.idPesanan} ${p.idPengguna} ${p.namaCase} ${p.namaModelIphone}';
+              '${p.idPesanan} ${p.idPengguna} ${p.namaCase} '
+              '${p.namaModelIphone} ${p.namaPelanggan} ${p.nomorTelepon}';
           return lolosStatus && cocok(teks);
         }).toList();
 
@@ -172,8 +173,8 @@ class _DaftarFirestore extends StatelessWidget {
             return _Kartu(
               judul: '${p.namaCase} · ${p.namaModelIphone}',
               subtitle:
-                  '${p.idPesanan} · ${p.idPengguna}\n${p.tanggal} ${p.jam} · '
-                  '${p.jumlah} unit',
+                  '${p.idPesanan} · ${p.namaPelanggan.isEmpty ? p.idPengguna : p.namaPelanggan}\n'
+                  '${p.idPengguna} · ${p.tanggal} ${p.jam} · ${p.jumlah} unit',
               total: formatRupiah(p.totalHarga),
               status: p.status,
               statuses: daftarStatusAdmin,
@@ -258,6 +259,7 @@ class _DaftarMock extends StatelessWidget {
 }
 
 String _label(OrderStatus status) => switch (status) {
+      OrderStatus.menunggu => statusMenunggu,
       OrderStatus.diproses => statusDiproses,
       OrderStatus.dikirim => statusDikirim,
       OrderStatus.selesai => statusSelesai,
@@ -265,6 +267,7 @@ String _label(OrderStatus status) => switch (status) {
     };
 
 OrderStatus? _dariLabel(String label) => switch (label) {
+      statusMenunggu => OrderStatus.menunggu,
       statusDiproses => OrderStatus.diproses,
       statusDikirim => OrderStatus.dikirim,
       statusSelesai => OrderStatus.selesai,

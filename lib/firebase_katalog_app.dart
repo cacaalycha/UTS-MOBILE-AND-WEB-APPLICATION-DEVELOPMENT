@@ -7,7 +7,7 @@ import 'core/theme/app_theme.dart';
 import 'data/repositories/impl/firebase_auth_repo.dart';
 import 'data/repositories/impl/firestore_product_repo.dart';
 import 'data/repositories/impl/mock_cart_repo.dart';
-import 'data/repositories/impl/mock_order_repo.dart';
+import 'data/repositories/impl/firestore_order_repo.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
@@ -45,7 +45,7 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
   late final FirebaseAuthRepository _authRepo;
   late final FirestoreProductRepository _productRepo;
   late final MockCartRepository _cartRepo;
-  late final MockOrderRepository _orderRepo;
+  late final FirestoreOrderRepository _orderRepo;
 
   late final AuthProvider _authProvider;
   late final ProductProvider _productProvider;
@@ -65,7 +65,8 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
     // Katalog UTS sekarang dibaca dari collection `cases`, bukan mock.
     _productRepo = FirestoreProductRepository(_layananMinggu10);
     _cartRepo = MockCartRepository();
-    _orderRepo = MockOrderRepository();
+    // Checkout harus menulis ke Firestore agar admin melihat pesanan yang sama.
+    _orderRepo = FirestoreOrderRepository();
 
     _authProvider = AuthProvider(_authRepo);
     _productProvider = ProductProvider(_productRepo);
