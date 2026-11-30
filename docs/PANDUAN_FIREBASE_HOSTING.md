@@ -63,7 +63,17 @@ berfungsi, tetapi login Firebase akan ditolak dengan `auth/unauthorized-domain`.
 
 ## 5. rules Firestore
 
-Sebelum menguji admin, publish dulu isi `firestore.rules` terbaru di Console.
+Rules terbaru sudah dipublish ke project `case-iphone-caca` lewat:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+Konfigurasi `firestore.rules` ada di `firebase.json`. Rules mengizinkan admin
+`adminf@gmail.com` mengubah hanya field `status` dan `diubah_pada` pada `orders`.
+Jika Anda mengubah file `firestore.rules`, jalankan ulang perintah di atas —
+rules lama yang masih terpasang membuat tombol ubah status ditolak dengan
+`permission-denied`.
 
 ## 6. Peran yang aktif di aplikasi
 

@@ -188,9 +188,17 @@ class _DaftarFirestore extends StatelessWidget {
                   }
                 } catch (error) {
                   if (context.mounted) {
+                    final ditolak = error.toString().contains(
+                      'permission-denied',
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Gagal ubah status: $error'),
+                        content: Text(
+                          ditolak
+                              ? 'Akses ditolak. Publish firestore.rules '
+                                  'terbaru di Firebase Console, lalu coba lagi.'
+                              : 'Gagal ubah status: $error',
+                        ),
                         backgroundColor: AppColors.error,
                       ),
                     );
