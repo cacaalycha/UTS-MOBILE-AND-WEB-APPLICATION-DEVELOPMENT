@@ -71,6 +71,42 @@ class LayananMemori implements LayananData {
       );
 
   @override
+  Stream<List<PesananFirestore>> streamSemuaPesanan() => _aliran(
+        List<PesananFirestore>.unmodifiable(_pesanan),
+        _pesananController.stream.map((_) => List<PesananFirestore>.unmodifiable(_pesanan)),
+      );
+
+  @override
+  Future<void> ubahStatusPesanan(String idPesanan, String status) async {
+    final statusBersih = status.trim();
+    if (!daftarStatusAdmin.contains(statusBersih)) {
+      throw OperasiDitolakException('Status "$status" tidak dikenal.');
+    }
+    final index = _pesanan.indexWhere((item) => item.idPesanan == idPesanan);
+    if (index == -1) {
+      throw const OperasiDitolakException('Pesanan tidak ditemukan.');
+    }
+    final lama = _pesanan[index];
+    _pesanan[index] = PesananFirestore(
+      idPesanan: lama.idPesanan,
+      idPengguna: lama.idPengguna,
+      idCase: lama.idCase,
+      namaCase: lama.namaCase,
+      namaModelIphone: lama.namaModelIphone,
+      jumlah: lama.jumlah,
+      hargaSatuan: lama.hargaSatuan,
+      totalHarga: lama.totalHarga,
+      tanggal: lama.tanggal,
+      jam: lama.jam,
+      status: statusBersih,
+      catatan: lama.catatan,
+      dibuatPada: lama.dibuatPada,
+      diubahPada: DateTime.now(),
+    );
+    _kirimPesanan();
+  }
+
+  @override
   Stream<List<PesananFirestore>> streamPesananSaya() => _aliran(
         _pesananSaya(),
         _pesananController.stream,

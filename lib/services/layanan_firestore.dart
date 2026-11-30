@@ -331,6 +331,37 @@ class LayananFirestore implements LayananData {
   }
 
   @override
+  Stream<List<PesananFirestore>> streamSemuaPesanan() => _db
+      .collection('orders')
+      .snapshots()
+      .map((snap) {
+    final daftar = snap.docs
+        .map((doc) => PesananFirestore.fromMap(doc.data(), docId: doc.id))
+        .toList();
+    daftar.sort(
+      (a, b) => (b.dibuatPada ?? DateTime(0))
+          .compareTo(a.dibuatPada ?? DateTime(0)),
+    );
+    return daftar;
+  });
+
+  @override
+  Future<void> ubahStatusPesanan(String idPesanan, String status) async {
+    final statusBersih = status.trim();
+    if (!daftarStatusAdmin.contains(statusBersih)) {
+      throw OperasiDitolakException('Status "$status" tidak dikenal.');
+    }
+    final docRef = _db.collection('orders').doc(idPesanan);
+    if (!(await docRef.get()).exists) {
+      throw const OperasiDitolakException('Pesanan tidak ditemukan.');
+    }
+    await docRef.update(<String, dynamic>{
+      'status': statusBersih,
+      'diubah_pada': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
   Stream<List<PesananFirestore>> streamPesananSaya() {
     final uid = _uid;
     if (uid == null) {

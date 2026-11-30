@@ -5,9 +5,12 @@ import 'package:provider/provider.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import '../../core/utils/validators.dart';
+import '../../data/data_simulasi.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/product_provider.dart';
+import '../../services/layanan_data.dart';
 import '../../widgets/components/buttons.dart';
 import '../../widgets/components/section_header.dart';
 
@@ -199,6 +202,15 @@ class AdminDashboardPage extends StatelessWidget {
                           ),
                         ),
                       ),
+                  if (tampilkanPintasanFirestore) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    const SectionHeader(
+                      title: 'Pesanan Firestore',
+                      subtitle: 'Real-time dari collection orders · ubah status',
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    const _PesananFirestoreAdmin(),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   PrimaryButton(
                     label: 'Tambah Produk Baru',
@@ -215,8 +227,12 @@ class AdminDashboardPage extends StatelessWidget {
                   ],
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Panel admin ini memakai data mock. Setelah Firebase aktif, '
-                    'CRUD produk akan menulis ke koleksi Firestore.',
+                    tampilkanPintasanFirestore
+                        ? 'Mode Firebase: produk dan pesanan dibaca dari '
+                            'Firestore. Gunakan menu status untuk memproses '
+                            'pesanan pembeli.'
+                        : 'Mode prototipe UTS: ringkasan ini memakai data mock '
+                            'yang hanya berlaku selama aplikasi berjalan.',
                     style: AppTypography.caption.copyWith(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -298,5 +314,164 @@ class _StatCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Daftar pesanan nyata dari collection `orders` untuk panel admin.
+class _PesananFirestoreAdmin extends StatelessWidget {
+  const _PesananFirestoreAdmin();
+
+  @override
+  Widget build(BuildContext context) {
+    final layanan = context.read<LayananData>();
+
+    return StreamBuilder<List<PesananFirestore>>(
+      stream: layanan.streamSemuaPesanan(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Text(
+              'Gagal memuat pesanan Firestore: ${snapshot.error}',
+              style: AppTypography.caption.copyWith(color: AppColors.error),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final daftar = snapshot.data!;
+        if (daftar.isEmpty) {
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Text(
+              'Belum ada pesanan di Firestore. Pesanan dari Vanya akan muncul di sini.',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            for (final pesanan in daftar.take(8))
+              Container(
+                margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${pesanan.namaCase} · ${pesanan.namaModelIphone}',
+                            style: AppTypography.caption.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          formatRupiah(pesanan.totalHarga),
+                          style: AppTypography.caption.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.person_outline,
+                          size: 16,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${pesanan.idPengguna} · ${pesanan.tanggal} ${pesanan.jam}',
+                          style: AppTypography.caption.copyWith(fontSize: 12),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySurface,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            pesanan.status,
+                            style: AppTypography.caption
+                                .copyWith(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        for (final status in daftarStatusAdmin)
+                          if (status != pesanan.status)
+                            TextButton(
+                              onPressed: () =>
+                                  _ubahStatus(context, layanan, pesanan, status),
+                              child: Text(status),
+                            ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _ubahStatus(
+    BuildContext context,
+    LayananData layanan,
+    PesananFirestore pesanan,
+    String status,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await layanan.ubahStatusPesanan(pesanan.idPesanan, status);
+      messenger.showSnackBar(
+        SnackBar(content: Text('Pesanan ${pesanan.namaCase} → $status')),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengubah status: $error'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 }

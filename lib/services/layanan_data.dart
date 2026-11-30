@@ -66,6 +66,12 @@ abstract class LayananData {
   /// UI wajib meminta konfirmasi sebelum memanggil metode ini.
   Future<void> hapusPesanan(String idPesanan);
 
+  /// Semua pesanan (khusus admin), real-time.
+  Stream<List<PesananFirestore>> streamSemuaPesanan();
+
+  /// Mengubah status pesanan dari panel admin.
+  Future<void> ubahStatusPesanan(String idPesanan, String status);
+
   /// Pesanan milik pengguna yang sedang login, real-time dan terisolasi.
   /// Query hanya memakai SATU `.where()`; urutan terbaru di-sort di Dart
   /// agar tidak memicu error *composite index* (lihat modul bagian 6).

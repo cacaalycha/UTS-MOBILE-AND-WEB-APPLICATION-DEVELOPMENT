@@ -48,12 +48,23 @@ service cloud.firestore {
       allow update, delete: if adminEmail();
     }
 
+    // Admin hanya boleh mengubah field status (dan jejak audit) dari dashboard.
+    function adminUbahStatus() {
+      return adminEmail()
+             && request.resource.data.diff(resource.data)
+                   .affectedKeys()
+                   .hasOnly(['status', 'diubah_pada']);
+    }
+
     match /orders/{idPesanan} {
       allow create: if pemilik(request.resource.data)
                     && request.resource.data.status == 'Menunggu';
       allow read: if pemilik(resource.data) || adminEmail();
-      allow update, delete: if pemilik(resource.data)
-                            && resource.data.status == 'Menunggu';
+      allow update: if (pemilik(resource.data)
+                        && resource.data.status == 'Menunggu')
+                    || adminUbahStatus();
+      allow delete: if pemilik(resource.data)
+                    && resource.data.status == 'Menunggu';
     }
   }
 }

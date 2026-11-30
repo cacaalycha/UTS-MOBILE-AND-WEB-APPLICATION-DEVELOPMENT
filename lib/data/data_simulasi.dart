@@ -186,7 +186,17 @@ List<String> _listString(dynamic nilai) {
 /// Status pesanan. Nilai `dibatalkan` dipakai sebagai pengecualian pengecekan
 /// bentrok, sepadan dengan `status != 'ditolak'` pada modul RoomBook.
 const String statusMenunggu = 'Menunggu';
+const String statusDiproses = 'Diproses';
+const String statusSelesai = 'Selesai';
 const String statusDibatalkan = 'Dibatalkan';
+
+/// Status yang boleh ditetapkan admin dari dashboard.
+const List<String> daftarStatusAdmin = [
+  statusMenunggu,
+  statusDiproses,
+  statusSelesai,
+  statusDibatalkan,
+];
 
 /// Dilempar ketika case yang sama sudah dipesan pada tanggal & jam
 /// pengambilan yang sama oleh pengguna yang sama.

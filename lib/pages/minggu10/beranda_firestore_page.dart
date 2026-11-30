@@ -162,8 +162,8 @@ class _BannerError extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Aktifkan Build > Firestore Database di Console, lalu Publish Rules '
-            'request.auth != null. Detail: $pesan',
+            'Aktifkan Build > Firestore Database di Console, lalu Publish isi '
+            'firestore.rules terbaru. Detail: $pesan',
             style: AppTypography.caption.copyWith(fontSize: 13),
           ),
         ],
@@ -373,8 +373,9 @@ class _KotakCatatan extends StatelessWidget {
       child: Text(
         'Pemetaan ERD → Firestore: users/{uid}, cases/{id_case}, orders/{auto-ID}.\n'
         'Denormalisasi: nama_case disalin ke orders karena Firestore tidak '
-        'mendukung JOIN. Security Rules: allow read, write: if request.auth != null.\n'
-        'Batas Minggu 10: hanya Create & Read; Update/Delete dibahas Minggu 11.',
+        'mendukung JOIN.\n'
+        'Rules terbaru: orders milik pembeli/admin; ubah & hapus hanya saat '
+        'status Menunggu. Minggu 11 menambah Update/Delete lengkap.',
         style: AppTypography.caption.copyWith(fontSize: 13),
       ),
     );
