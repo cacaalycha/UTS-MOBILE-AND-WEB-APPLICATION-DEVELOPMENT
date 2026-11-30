@@ -5,10 +5,12 @@
 //
 // Perubahan dari Minggu 10: tulisan tidak lagi "semua yang login boleh semua".
 // Sekarang berlaku aturan KEPEMILIKAN:
-//   - users/{uid}     hanya bisa dibaca/ditulis oleh pemilik uid tersebut.
-//   - cases/{id_case} master data: semua yang login boleh baca & tulis.
+//   - users/{uid}     dibaca pemilik/admin, ditulis hanya pemiliknya.
+//   - cases/{id_case} master data: create oleh pengguna login,
+//                     update/delete hanya email admin.
 //   - orders/{id}     buat hanya dengan id_pengguna == uid dan status Menunggu;
-//                     ubah/hapus hanya oleh pemilik DAN status masih Menunggu.
+//                     dibaca pemilik/admin; ubah/hapus hanya oleh pemilik
+//                     DAN status masih Menunggu.
 //
 // Aturan bisnis yang sama juga ditulis di kode (lib/data/data_simulasi.dart)
 // supaya pesan galat di UI jelas. Rules ini adalah lapisan pengaman terakhir
@@ -26,19 +28,30 @@ service cloud.firestore {
       return sudahMasuk() && data.id_pengguna == request.auth.uid;
     }
 
+    // Email admin harus sama dengan FIREBASE_ADMIN_EMAILS di aplikasi.
+    // Ubah di sini bila alamat admin diganti.
+    function adminEmail() {
+      return sudahMasuk() && request.auth.token.email == 'adminf@gmail.com';
+    }
+
     match /users/{uid} {
-      allow read, write: if sudahMasuk() && request.auth.uid == uid;
+      allow read: if sudahMasuk()
+                  && (request.auth.uid == uid || adminEmail());
+      allow write: if sudahMasuk() && request.auth.uid == uid;
     }
 
     match /cases/{idCase} {
       allow read: if sudahMasuk();
-      allow write: if sudahMasuk();
+      // Seed 4 case awal boleh dilakukan pengguna login pertama.
+      // Perubahan/delete master data hanya admin.
+      allow create: if sudahMasuk();
+      allow update, delete: if adminEmail();
     }
 
     match /orders/{idPesanan} {
       allow create: if pemilik(request.resource.data)
                     && request.resource.data.status == 'Menunggu';
-      allow read: if sudahMasuk();
+      allow read: if pemilik(resource.data) || adminEmail();
       allow update, delete: if pemilik(resource.data)
                             && resource.data.status == 'Menunggu';
     }
