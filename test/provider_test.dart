@@ -95,7 +95,7 @@ void main() {
         paymentMethod: 'Transfer Manual',
       );
 
-      expect(order.status, OrderStatus.diproses);
+      expect(order.status, OrderStatus.menunggu);
       expect(order.items.single.quantity, 2);
       expect(order.subtotal, caseItem.price * 2);
       expect(order.total, order.subtotal + flatShippingCost);
