@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/colors.dart';
@@ -24,7 +25,16 @@ class ProfilPage extends StatelessWidget {
     if (service == null) return _ProfilMock();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil Saya')),
+      appBar: AppBar(
+        title: const Text('Profil Saya'),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/ubah-profil'),
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Ubah profil',
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

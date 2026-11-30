@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:case_iphone_caca/data/data_simulasi.dart';
 import 'package:case_iphone_caca/pages/profil/profil_page.dart';
+import 'package:case_iphone_caca/pages/profil/ubah_profil_page.dart';
 import 'package:case_iphone_caca/services/layanan_data.dart';
 import 'package:case_iphone_caca/services/layanan_memori.dart';
 
@@ -56,5 +57,44 @@ void main() {
     expect(find.text('Vanya'), findsWidgets);
     expect(find.text('PELANGGAN'), findsOneWidget);
     expect(find.textContaining('vanya@gmail.com'), findsWidgets);
+  });
+
+  test('ubahProfilSaya menyimpan nama dan nomor telepon', () async {
+    final layanan = LayananMemori(uid: 'vanya-uid');
+    addTearDown(layanan.dispose);
+    await layanan.simpanPenggunaSaatLogin(
+      uid: 'vanya-uid',
+      email: 'vanya@gmail.com',
+      namaLengkap: 'Vanya',
+    );
+
+    await layanan.ubahProfilSaya(
+      namaLengkap: 'Vanya Syafiya',
+      nomorTelepon: '081234567890',
+    );
+
+    final profil = await layanan.streamProfilSaya().first;
+    expect(profil?.namaLengkap, 'Vanya Syafiya');
+    expect(profil?.nomorTelepon, '081234567890');
+    expect(profil?.peran, 'mahasiswa');
+  });
+
+  testWidgets('form ubah profil terisi data lama', (tester) async {
+    final layanan = LayananMemori(uid: 'vanya-uid');
+    addTearDown(layanan.dispose);
+    await layanan.simpanPenggunaSaatLogin(
+      uid: 'vanya-uid',
+      email: 'vanya@gmail.com',
+      namaLengkap: 'Vanya',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: UbahProfilPage(layanan: layanan)),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Vanya'), findsWidgets);
+    expect(find.text('Simpan Perubahan'), findsOneWidget);
   });
 }

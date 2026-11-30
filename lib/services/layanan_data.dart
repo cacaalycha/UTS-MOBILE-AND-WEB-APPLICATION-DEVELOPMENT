@@ -18,6 +18,13 @@ abstract class LayananData {
   /// Profil pengguna aktif secara real-time untuk sapaan di Beranda.
   Stream<PenggunaFirestore?> streamProfilSaya();
 
+  /// Mengubah nama lengkap dan nomor telepon profil pengguna.
+  /// Email dan peran sengaja tidak bisa diubah dari aplikasi.
+  Future<void> ubahProfilSaya({
+    required String namaLengkap,
+    required String nomorTelepon,
+  });
+
   /// Auto-seed 4 case awal bila collection `cases` masih kosong.
   Future<void> isiCaseAwalJikaKosong();
 

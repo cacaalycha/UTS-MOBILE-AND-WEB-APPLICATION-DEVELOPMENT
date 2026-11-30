@@ -163,6 +163,30 @@ class LayananMemori implements LayananData {
   }
 
   @override
+  Future<void> ubahProfilSaya({
+    required String namaLengkap,
+    required String nomorTelepon,
+  }) async {
+    final lama = _pengguna[_uid];
+    if (lama == null) {
+      throw const OperasiDitolakException('Profil belum dibuat.');
+    }
+    final bersih = namaLengkap.trim();
+    if (bersih.isEmpty) {
+      throw const OperasiDitolakException('Nama lengkap tidak boleh kosong.');
+    }
+    _pengguna[_uid] = PenggunaFirestore(
+      idPengguna: lama.idPengguna,
+      namaLengkap: bersih,
+      email: lama.email,
+      nomorTelepon: nomorTelepon.trim(),
+      peran: lama.peran,
+      dibuatPada: lama.dibuatPada,
+    );
+    _kirimProfil();
+  }
+
+  @override
   Future<void> isiCaseAwalJikaKosong() async {
     if (_cases.isNotEmpty) return;
     _cases.addAll(daftarCaseAwal);

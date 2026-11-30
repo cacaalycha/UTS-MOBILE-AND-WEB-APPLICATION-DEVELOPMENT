@@ -65,6 +65,26 @@ class LayananFirestore implements LayananData {
   }
 
   @override
+  Future<void> ubahProfilSaya({
+    required String namaLengkap,
+    required String nomorTelepon,
+  }) async {
+    final uid = _uid;
+    if (uid == null) {
+      throw const OperasiDitolakException('Pengguna belum login.');
+    }
+    final namaBersih = namaLengkap.trim();
+    if (namaBersih.isEmpty) {
+      throw const OperasiDitolakException('Nama lengkap tidak boleh kosong.');
+    }
+    await _db.collection('users').doc(uid).update(<String, dynamic>{
+      'nama_lengkap': namaBersih,
+      'nomor_telepon': nomorTelepon.trim(),
+      'diubah_pada': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
   Future<void> isiCaseAwalJikaKosong() async {
     // Cek cepat: cukup satu dokumen untuk tahu collection sudah terisi.
     final cek = await _db.collection('cases').limit(1).get();
