@@ -148,6 +148,20 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
   lewat `diff().affectedKeys().hasOnly([...])`.
 - Test baru: `test/minggu12_admin_user_test.dart`. Total test menjadi 113.
 
+### Tahap 9 — Melengkapi peran mengikuti web referensi (30 Nov 2026)
+
+- Mempelajari web referensi `toko-skincare-fec17.web.app`: admin memiliki Kelola Produk,
+  Kelola Pesanan, pencarian/filter, dan ubah status; pelanggan memiliki katalog, keranjang,
+  checkout, riwayat, akun, dan profil.
+- Admin: halaman baru `/admin/pesanan` dengan pencarian nomor/nama/case, filter status,
+  daftar real-time Firestore (atau `OrderProvider` pada mode mock), dan dropdown ubah status.
+  Menu Pesanan ditambahkan ke sidebar admin dan tombol pintasan di dashboard.
+- Pelanggan: halaman `/ubah-profil` untuk nama lengkap & nomor telepon; tombol edit di
+  halaman Profil Saya. Email dan peran tidak bisa diubah pengguna.
+- Label peran diseragamkan menjadi **ADMIN** dan **PELANGGAN**.
+- Method baru: `ubahProfilSaya()` di `LayananData`/`LayananFirestore`/`LayananMemori`.
+- Test bertambah menjadi 115.
+
 ## 2. Daftar Perbaikan
 
 | Masalah / temuan | Perbaikan | Commit |
@@ -178,7 +192,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (113 test)
+flutter test      # All tests passed! (115 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```
