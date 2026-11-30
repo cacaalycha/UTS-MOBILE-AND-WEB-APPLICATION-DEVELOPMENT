@@ -139,18 +139,31 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
       rating: existing?.rating ?? 0,
     );
 
-    await products.saveCase(caseItem);
-
-    if (!mounted) return;
-    setState(() => _isSaving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          existing == null ? 'Produk baru ditambahkan.' : 'Produk diperbarui.',
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await products.saveCase(caseItem);
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            existing == null
+                ? 'Produk baru ditambahkan.'
+                : 'Produk diperbarui.',
+          ),
         ),
-      ),
-    );
-    context.pop();
+      );
+      context.pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan produk: $error'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   @override

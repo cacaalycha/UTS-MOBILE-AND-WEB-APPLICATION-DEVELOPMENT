@@ -219,11 +219,21 @@ class _AdminProductsPageState extends State<AdminProductsPage> {
     );
 
     if (confirmed == true && context.mounted) {
-      await context.read<ProductProvider>().deleteCase(id);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$name dihapus.')),
-        );
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await context.read<ProductProvider>().deleteCase(id);
+        if (context.mounted) {
+          messenger.showSnackBar(SnackBar(content: Text('$name dihapus.')));
+        }
+      } catch (error) {
+        if (context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text('Gagal menghapus produk: $error'),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
       }
     }
   }

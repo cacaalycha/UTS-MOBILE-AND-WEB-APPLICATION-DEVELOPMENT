@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/repositories/impl/firebase_auth_repo.dart';
+import 'data/repositories/impl/firestore_product_repo.dart';
 import 'data/repositories/impl/mock_cart_repo.dart';
 import 'data/repositories/impl/mock_order_repo.dart';
-import 'data/repositories/impl/mock_product_repo.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
@@ -43,7 +43,7 @@ class FirebaseKatalogApp extends StatefulWidget {
 
 class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
   late final FirebaseAuthRepository _authRepo;
-  late final MockProductRepository _productRepo;
+  late final FirestoreProductRepository _productRepo;
   late final MockCartRepository _cartRepo;
   late final MockOrderRepository _orderRepo;
 
@@ -61,7 +61,9 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
     super.initState();
 
     _authRepo = FirebaseAuthRepository(onKeluar: widget.onKeluar);
-    _productRepo = MockProductRepository();
+    _layananMinggu10 = LayananFirestore();
+    // Katalog UTS sekarang dibaca dari collection `cases`, bukan mock.
+    _productRepo = FirestoreProductRepository(_layananMinggu10);
     _cartRepo = MockCartRepository();
     _orderRepo = MockOrderRepository();
 
@@ -70,7 +72,6 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
     _cartProvider = CartProvider(_cartRepo);
     _orderProvider = OrderProvider(_orderRepo);
 
-    _layananMinggu10 = LayananFirestore();
     _statusFirestore = FirestoreStatus();
 
     _router = createRouter(
@@ -83,10 +84,11 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
       statusMinggu10: _statusFirestore,
     );
 
-    _productProvider.loadInitialData();
     _orderProvider.load();
     _cartProvider.load();
-    _siapkanFirestore();
+    // Seed/plot profil dulu, lalu muat katalog supaya 4 case awal langsung
+    // tampil pada login pertama (sebelumnya katalog sempat kosong).
+    _siapkanFirestore().then((_) => _productProvider.loadInitialData());
   }
 
   /// Latihan 2A + 2B: profil pengguna & auto-seed master case.

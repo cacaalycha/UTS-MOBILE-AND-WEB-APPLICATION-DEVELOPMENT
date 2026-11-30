@@ -134,6 +134,57 @@ class LayananMemori implements LayananData {
   }
 
   @override
+  Future<CaseKatalog> tambahCase(CaseKatalog caseItem) async {
+    if (_cases.any((item) => item.idCase == caseItem.idCase)) {
+      throw const OperasiDitolakException(
+        'ID case sudah digunakan.',
+      );
+    }
+    _cases.add(caseItem);
+    _kirimCase();
+    return caseItem;
+  }
+
+  @override
+  Future<CaseKatalog> ubahCase(CaseKatalog caseItem) async {
+    final index = _cases.indexWhere((item) => item.idCase == caseItem.idCase);
+    if (index == -1) {
+      throw const OperasiDitolakException('Case tidak ditemukan.');
+    }
+    final lama = _cases[index];
+    final hasil = CaseKatalog(
+      idCase: lama.idCase,
+      namaCase: caseItem.namaCase,
+      brand: caseItem.brand,
+      harga: caseItem.harga,
+      stok: caseItem.stok,
+      material: caseItem.material,
+      fitur: caseItem.fitur,
+      modelKompatibel: caseItem.modelKompatibel,
+      kategori: caseItem.kategori,
+      status: caseItem.status,
+      dibuatPada: lama.dibuatPada,
+      cameraCutoutType: caseItem.cameraCutoutType,
+      deskripsi: caseItem.deskripsi,
+      rating: caseItem.rating,
+      gambarUrl: caseItem.gambarUrl,
+    );
+    _cases[index] = hasil;
+    _kirimCase();
+    return hasil;
+  }
+
+  @override
+  Future<void> hapusCase(String idCase) async {
+    final sebelum = _cases.length;
+    _cases.removeWhere((item) => item.idCase == idCase);
+    if (_cases.length == sebelum) {
+      throw const OperasiDitolakException('Case tidak ditemukan.');
+    }
+    _kirimCase();
+  }
+
+  @override
   Future<PesananFirestore> tambahPesanan({
     required CaseKatalog caseItem,
     required String namaModelIphone,

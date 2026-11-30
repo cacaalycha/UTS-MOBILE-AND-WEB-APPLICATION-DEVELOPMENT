@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../data/data_simulasi.dart';
+import '../utils/peran_firebase.dart';
 import 'layanan_data.dart';
 
 /// Implementasi [LayananData] memakai **Cloud Firestore asli**.
@@ -28,7 +29,15 @@ class LayananFirestore implements LayananData {
   }) async {
     final docRef = _db.collection('users').doc(uid);
     final snap = await docRef.get();
-    if (snap.exists) return; // idempoten: jangan timpa profil yang sudah ada
+    final peranSaatIni = apakahAdminFirebase(email) ? 'admin' : 'pembeli';
+    if (snap.exists) {
+      // Idempoten untuk field profil, tetapi peran tetap disinkronkan agar
+      // admin lama yang tersimpan sebagai 'mahasiswa' otomatis diperbaiki.
+      if (snap.data()?['peran'] != peranSaatIni) {
+        await docRef.update({'peran': peranSaatIni});
+      }
+      return;
+    }
 
     final namaBersih = (namaLengkap ?? '').trim();
     await docRef.set({
@@ -36,7 +45,7 @@ class LayananFirestore implements LayananData {
       'nama_lengkap': namaBersih.isNotEmpty ? namaBersih : email.split('@').first,
       'email': email,
       'nomor_telepon': '',
-      'peran': 'mahasiswa',
+      'peran': peranSaatIni,
       'dibuat_pada': FieldValue.serverTimestamp(),
     });
   }
@@ -83,6 +92,10 @@ class LayananFirestore implements LayananData {
         'kategori': caseItem.kategori,
         'status': caseItem.status,
         'dibuat_pada': FieldValue.serverTimestamp(),
+        'camera_cutout_type': caseItem.cameraCutoutType,
+        'deskripsi': caseItem.deskripsi,
+        'rating': caseItem.rating,
+        'gambar_url': caseItem.gambarUrl,
       };
 
   @override
@@ -97,6 +110,38 @@ class LayananFirestore implements LayananData {
             .toList()
           ..sort((a, b) => a.namaCase.compareTo(b.namaCase)),
       );
+
+  @override
+  Future<CaseKatalog> tambahCase(CaseKatalog caseItem) async {
+    final id = caseItem.idCase.trim();
+    if (id.isEmpty) {
+      throw const OperasiDitolakException('ID case tidak boleh kosong.');
+    }
+    final docRef = _db.collection('cases').doc(id);
+    if ((await docRef.get()).exists) {
+      throw OperasiDitolakException('ID case "$id" sudah digunakan.');
+    }
+    await docRef.set(_caseKePayload(caseItem));
+    return caseItem;
+  }
+
+  @override
+  Future<CaseKatalog> ubahCase(CaseKatalog caseItem) async {
+    final docRef = _db.collection('cases').doc(caseItem.idCase);
+    if (!(await docRef.get()).exists) {
+      throw const OperasiDitolakException('Case tidak ditemukan.');
+    }
+    // `update()` hanya menimpa field yang dikirim; `dibuat_pada` sengaja
+    // dikecualikan supaya jejak audit tetap utuh.
+    final payload = _caseKePayload(caseItem)..remove('dibuat_pada');
+    await docRef.update(payload);
+    return caseItem;
+  }
+
+  @override
+  Future<void> hapusCase(String idCase) async {
+    await _db.collection('cases').doc(idCase).delete();
+  }
 
   /// ATURAN BENTROK BERSAMA (dipakai tambah DAN ubah).
   ///

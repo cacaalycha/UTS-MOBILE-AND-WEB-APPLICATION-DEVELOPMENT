@@ -105,6 +105,10 @@ class CaseKatalog {
     required this.kategori,
     this.status = 'Tersedia',
     this.dibuatPada,
+    this.cameraCutoutType = 'universal',
+    this.deskripsi = '',
+    this.rating = 0,
+    this.gambarUrl,
   });
 
   final String idCase;
@@ -118,6 +122,13 @@ class CaseKatalog {
   final String kategori;
   final String status;
   final DateTime? dibuatPada;
+
+  /// Field tambahan yang dipakai halaman admin & Compatibility Checker.
+  /// Disimpan di Firestore supaya perubahan admin tidak hilang setelah refresh.
+  final String cameraCutoutType;
+  final String deskripsi;
+  final double rating;
+  final String? gambarUrl;
 
   bool get tersedia => stok > 0 && status.toLowerCase() != 'habis';
 
@@ -133,6 +144,10 @@ class CaseKatalog {
         'kategori': kategori,
         'status': status,
         'dibuat_pada': dibuatPada?.toIso8601String(),
+        'camera_cutout_type': cameraCutoutType,
+        'deskripsi': deskripsi,
+        'rating': rating,
+        'gambar_url': gambarUrl,
       };
 
   factory CaseKatalog.fromMap(
@@ -151,6 +166,11 @@ class CaseKatalog {
         kategori: (map['kategori'] as String?) ?? 'Semua',
         status: (map['status'] as String?) ?? 'Tersedia',
         dibuatPada: bacaWaktu(map['dibuat_pada']),
+        cameraCutoutType:
+            (map['camera_cutout_type'] as String?) ?? 'universal',
+        deskripsi: (map['deskripsi'] as String?) ?? '',
+        rating: ((map['rating'] as num?) ?? 0).toDouble(),
+        gambarUrl: map['gambar_url'] as String?,
       );
 }
 

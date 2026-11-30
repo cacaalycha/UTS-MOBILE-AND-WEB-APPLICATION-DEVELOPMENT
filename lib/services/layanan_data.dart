@@ -24,6 +24,15 @@ abstract class LayananData {
   /// Daftar case real-time (`.snapshots()`), dipakai Daftar Case & dropdown.
   Stream<List<CaseKatalog>> streamDaftarCase();
 
+  /// Menambah case baru ke collection `cases` (dipakai halaman admin).
+  Future<CaseKatalog> tambahCase(CaseKatalog caseItem);
+
+  /// Mengubah case yang sudah ada tanpa menimpa `dibuat_pada`.
+  Future<CaseKatalog> ubahCase(CaseKatalog caseItem);
+
+  /// Menghapus case dari collection `cases`.
+  Future<void> hapusCase(String idCase);
+
   /// Menyimpan pesanan baru, menolak jadwal yang bentrok.
   ///
   /// Melempar [PesananBentrokException] bila kombinasi case + tanggal + jam
