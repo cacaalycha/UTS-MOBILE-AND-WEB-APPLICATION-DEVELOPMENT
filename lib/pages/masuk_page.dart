@@ -12,7 +12,7 @@ import '../utils/validasi_auth.dart';
 /// munculnya kolom "Ulangi password". Tidak ada [Navigator] di sini: perpindahan
 /// halaman ditangani `CekStatusLogin` lewat `authStateChanges()`.
 class MasukPage extends StatefulWidget {
-  const MasukPage({super.key, this.onBerhasil});
+  const MasukPage({super.key, this.onBerhasil, this.onDemo});
 
   /// Dipanggil tepat setelah login/daftar sukses. `CekStatusLogin` memakainya
   /// untuk segera menampilkan halaman utama, tanpa menunggu event stream yang
@@ -22,6 +22,11 @@ class MasukPage extends StatefulWidget {
   /// [namaLengkap] hanya terisi pada mode Daftar, lalu diteruskan ke
   /// `users/{uid}` oleh praktikum Minggu 10.
   final void Function(String? namaLengkap)? onBerhasil;
+
+  /// Dipakai demo GitHub Pages: membuka prototipe UTS tanpa akun Firebase.
+  /// Berguna ketika dosen hanya ingin melihat fitur aplikasi, atau ketika
+  /// domain GitHub Pages belum masuk Authorized Domains di Firebase Console.
+  final VoidCallback? onDemo;
 
   @override
   State<MasukPage> createState() => _MasukPageState();
@@ -248,6 +253,25 @@ class _MasukPageState extends State<MasukPage> {
                             : 'Belum punya akun? Daftar',
                       ),
                     ),
+                    if (widget.onDemo != null) ...[
+                      const SizedBox(height: 2),
+                      OutlinedButton.icon(
+                        key: const Key('tombol_demo_tanpa_akun'),
+                        onPressed: (_sedangProses || _selesai)
+                            ? null
+                            : widget.onDemo,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('Lanjut demo tanpa akun'),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Mode demo memakai data simulasi. '
+                        'Untuk login Firebase nyata, tetap gunakan form di atas.',
+                        textAlign: TextAlign.center,
+                        style: tema.textTheme.bodySmall
+                            ?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(12),

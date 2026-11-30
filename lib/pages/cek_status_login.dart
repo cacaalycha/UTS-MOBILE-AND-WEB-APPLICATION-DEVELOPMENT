@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../app.dart';
 import '../firebase_katalog_app.dart';
 import 'halaman_utama.dart';
 import 'masuk_page.dart';
@@ -39,6 +40,11 @@ class _CekStatusLoginState extends State<CekStatusLogin> {
   /// Nama lengkap dari form Daftar (Minggu 10), diteruskan ke `users/{uid}`.
   String? _namaPendaftaran;
 
+  /// `true` bila pengunjung memilih "Lanjut demo tanpa akun" pada halaman
+  /// Masuk. Demo GitHub Pages memakai jalur ini agar dosen tetap bisa melihat
+  /// seluruh prototype walau belum punya akun Firebase / domain belum diizinkan.
+  bool _modeDemo = false;
+
   void _sinkronkanPengguna() {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null && mounted) {
@@ -72,8 +78,14 @@ class _CekStatusLoginState extends State<CekStatusLogin> {
     await FirebaseAuth.instance.signOut();
   }
 
+  void _mulaiDemo() {
+    if (mounted) setState(() => _modeDemo = true);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_modeDemo) return const CaseIphoneCacaApp();
+
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
@@ -112,7 +124,10 @@ class _CekStatusLoginState extends State<CekStatusLogin> {
                 )
               : HalamanUtama(onKeluar: _keluar);
         }
-        return MasukPage(onBerhasil: _setelahBerhasil);
+        return MasukPage(
+          onBerhasil: _setelahBerhasil,
+          onDemo: _mulaiDemo,
+        );
       },
     );
   }
