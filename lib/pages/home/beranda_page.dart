@@ -72,6 +72,8 @@ class BerandaPage extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
 
                   if (tampilkanPintasanFirestore) ...[
+                    _PintasanProfil(),
+                    const SizedBox(height: AppSpacing.xs),
                     _PintasanFirestore(),
                     const SizedBox(height: AppSpacing.md),
                   ],
@@ -188,6 +190,58 @@ class BerandaPage extends StatelessWidget {
         context.go('/login');
       }
     }
+  }
+}
+
+class _PintasanProfil extends StatelessWidget {
+  const _PintasanProfil();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        onTap: () => context.push('/profil'),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.person_outline_rounded,
+                  color: AppColors.primaryDark, size: 28),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Profil Saya',
+                      style: AppTypography.caption
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Nama, email, peran, dan jumlah pesanan dari Firestore.',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

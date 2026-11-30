@@ -19,6 +19,7 @@ import '../pages/model/pilih_model_page.dart';
 import '../pages/order/detail_pesanan_page.dart';
 import '../pages/order/konfirmasi_page.dart';
 import '../pages/order/pesanan_saya_page.dart';
+import '../pages/profil/profil_page.dart';
 import '../providers/auth_provider.dart';
 import '../services/firestore_status.dart';
 import '../services/layanan_data.dart';
@@ -204,6 +205,12 @@ GoRouter createRouter(
         path: '/pesanan/:orderId',
         builder: (context, state) =>
             DetailPesananPage(orderId: state.pathParameters['orderId']!),
+      ),
+      GoRoute(
+        path: '/profil',
+        builder: (context, state) => ProfilPage(
+          layanan: firebaseMode ? layananMinggu10 : null,
+        ),
       ),
       GoRoute(
         path: '/admin/produk/form',
