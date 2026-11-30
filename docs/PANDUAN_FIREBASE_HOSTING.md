@@ -6,8 +6,9 @@ Dokumen ini menyiapkan aplikasi web agar bisa dibuka lewat URL Firebase:
 https://case-iphone-caca.web.app/
 ```
 
-**Status saat ini:** domain tersebut belum aktif (`404`) karena Firebase Hosting belum pernah di-deploy.
-Konfigurasi sudah saya siapkan di `firebase.json` dan `.firebaserc`, jadi tinggal login dan deploy.
+**Status:** sudah di-deploy dan aktif (HTTP 200) pada 30 November 2026.
+Kedua domain bawaan `case-iphone-caca.web.app` dan `case-iphone-caca.firebaseapp.com`
+sudah bisa dibuka. Konfigurasi deployment ada di `firebase.json` dan `.firebaserc`.
 
 ## 1. Yang sudah disiapkan
 

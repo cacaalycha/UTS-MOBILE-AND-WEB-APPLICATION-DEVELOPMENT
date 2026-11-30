@@ -533,8 +533,9 @@ Authentication dan cara deploy ulang — ada di
 
 ### Firebase Hosting
 
-Konfigurasi Hosting sudah disiapkan (`firebase.json`, `.firebaserc`) untuk project
-`case-iphone-caca`. Setelah `firebase login`, jalankan:
+Firebase Hosting **sudah aktif** di https://case-iphone-caca.web.app/ (HTTP 200, valid
+30 November 2026). Konfigurasi ada di `firebase.json` dan `.firebaserc`. Untuk deploy
+ulang setelah mengubah kode:
 
 ```bash
 flutter build web --release --dart-define-from-file=firebase-config.demo.json
