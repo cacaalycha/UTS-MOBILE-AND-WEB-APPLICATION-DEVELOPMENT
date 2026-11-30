@@ -65,7 +65,7 @@ Prototipe UTS memakai **mock data / mock repository** (tanpa backend). Mulai Min
 | `lib/widgets/components/sapaan_firestore.dart` | Sapaan real-time dari `users/{uid}` |
 | `lib/firebase_katalog_app.dart` | Root mode Firebase: menyuntik `Provider<LayananData>`, membuat profil & auto-seed `cases` |
 | `firestore.rules` | Aturan keamanan: login required + kepemilikan `orders` + status `Menunggu` (Minggu 11) |
-| `test/` | 15 file widget/unit test, **111 test** (Minggu 9–11 + penyempurnaan demo GitHub Pages) |
+| `test/` | 16 file widget/unit test, **113 test** (Minggu 9–11 + profil, admin, dan demo Pages) |
 | `android/`, `ios/`, `web/`, `windows/`, `linux/`, `macos/` | Konfigurasi platform bawaan Flutter (termasuk **Flutter Web**) |
 | `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `.metadata` | Dependensi dan konfigurasi project |
 | `Proyek_UTS_Case_iPhone_Caca_Proposal.docx` / `.pdf` | Proposal UTS lengkap |
@@ -242,7 +242,7 @@ UTS berbasis mock. Cara mengisi konfigurasi dijelaskan di
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (111 test)
+flutter test      # All tests passed! (113 test)
 ```
 
 ### Akun Demo
@@ -433,7 +433,7 @@ kolom "Hasil nyata" dilengkapi setelah uji langsung di Chrome dan Firebase Conso
 cd D:/dev/caseipcaca
 flutter analyze
 env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
-  NO_PROXY=localhost,127.0.0.1 flutter test      # 111 test, All tests passed!
+  NO_PROXY=localhost,127.0.0.1 flutter test      # 113 test, All tests passed!
 MSYS_NO_PATHCONV=1 flutter build web --release \
   --dart-define-from-file=firebase-config.json   # √ Built build/web
 flutter run -d chrome --dart-define-from-file=firebase-config.json
@@ -515,7 +515,7 @@ isi kolom **Hasil nyata** di laporan, dan simpan tiga screenshot CRUD.
 - Laporan (8 kasus uji, uji teman, refleksi, bukti commit): [`docs/LAPORAN_MINGGU_11.md`](docs/LAPORAN_MINGGU_11.md)
 - Screenshot: `screenshots/16-firestore-rules-m11.png`, `17-ubah-pesanan.png`, `18-dialog-hapus.png`
 
-`flutter analyze` bersih, `flutter test` lulus **111 test**, dan
+`flutter analyze` bersih, `flutter test` lulus **113 test**, dan
 `flutter build web --release` berhasil. Modul meminta minimal 2 commit baru
 ter-push; Minggu 11 menyumbang 3 commit bertahap.
 
@@ -533,6 +533,15 @@ Authentication dan cara deploy ulang — ada di
 
 Perubahan utama: katalog admin kini tersimpan di Firestore (`cases`), peran pengguna
 disinkronkan ke `users.peran`, dan Rules membatasi ubah/hapus master data hanya untuk admin.
+
+Penyempurnaan lokal (mode `firebase-config.json`):
+
+- **Profil pengguna** — halaman `/profil` menampilkan nama, email, peran, tanggal bergabung,
+  dan jumlah pesanan langsung dari `users/{uid}` + `orders`. Diakses dari kartu
+  "Profil Saya" di Beranda. Akun user demo bernama **Vanya**.
+- **Dashboard admin** — selain statistik produk, kini menampilkan pesanan nyata dari
+  collection `orders` dan tombol status **Menunggu / Diproses / Selesai / Dibatalkan**.
+  Rules hanya mengizinkan admin mengubah field `status` dan `diubah_pada`.
 
 ---
 

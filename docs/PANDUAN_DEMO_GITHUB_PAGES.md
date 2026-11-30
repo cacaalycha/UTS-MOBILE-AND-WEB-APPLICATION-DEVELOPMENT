@@ -56,6 +56,9 @@ Panduan visual lokasi tab Rules ada di [`lokasi-rules-m11.png`](lokasi-rules-m11
 - Praktikum Minggu 10: Daftar Case, Form Pesanan, Pesanan Saya lewat `StreamBuilder`.
 - Praktikum Minggu 11: Ubah/Hapus pesanan, dialog konfirmasi, field audit `diubah_pada`.
 - Dashboard admin dapat mengelola produk yang tersimpan permanen di Firestore.
+- Halaman **Profil Saya** menampilkan data `users/{uid}` dan jumlah pesanan real-time.
+- Dashboard admin menampilkan pesanan Firestore dan dapat mengubah statusnya
+  (`Menunggu` → `Diproses` → `Selesai` / `Dibatalkan`).
 
 ## 5. Perubahan yang membuat demo menjadi lengkap
 
@@ -88,7 +91,7 @@ kata sandi akun mana pun ke dalam file tersebut.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (111 test)
+flutter test      # All tests passed! (113 test)
 ```
 
 Cek demo: buka link di atas → klik **Lanjut demo tanpa akun** → pastikan Beranda,

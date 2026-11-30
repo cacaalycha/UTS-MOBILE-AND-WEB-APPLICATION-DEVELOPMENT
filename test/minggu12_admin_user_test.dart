@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:case_iphone_caca/data/data_simulasi.dart';
+import 'package:case_iphone_caca/pages/profil/profil_page.dart';
+import 'package:case_iphone_caca/services/layanan_data.dart';
+import 'package:case_iphone_caca/services/layanan_memori.dart';
+
+void main() {
+  group('Pesanan Firestore untuk admin', () {
+    test('stream semua pesanan dan ubah status', () async {
+      final LayananData layanan = LayananMemori(uid: 'admin');
+      addTearDown(layanan.dispose);
+
+      await layanan.tambahPesanan(
+        caseItem: daftarCaseAwal.first,
+        namaModelIphone: 'iPhone 15',
+        jumlah: 1,
+        tanggal: '2026-12-01',
+        jam: daftarJamPengambilan.first,
+      );
+
+      final semua = await layanan.streamSemuaPesanan().first;
+      expect(semua, hasLength(1));
+      final id = semua.first.idPesanan;
+
+      await layanan.ubahStatusPesanan(id, statusDiproses);
+      final sesudah = await layanan.streamSemuaPesanan().first;
+      expect(sesudah.first.status, statusDiproses);
+      expect(sesudah.first.diubahPada, isNotNull);
+
+      expect(
+        layanan.ubahStatusPesanan(id, 'Status Aneh'),
+        throwsA(isA<OperasiDitolakException>()),
+      );
+    });
+  });
+
+  testWidgets('halaman profil menampilkan nama Vanya dari Firestore', (
+    tester,
+  ) async {
+    final layanan = LayananMemori(uid: 'vanya-uid');
+    addTearDown(layanan.dispose);
+    await layanan.simpanPenggunaSaatLogin(
+      uid: 'vanya-uid',
+      email: 'vanya@gmail.com',
+      namaLengkap: 'Vanya',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: ProfilPage(layanan: layanan)),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Vanya'), findsWidgets);
+    expect(find.text('PEMBELI'), findsOneWidget);
+    expect(find.textContaining('vanya@gmail.com'), findsWidgets);
+  });
+}

@@ -136,6 +136,18 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
   pemilik atau admin.
 - Dokumen baru: `docs/PANDUAN_DEMO_GITHUB_PAGES.md`.
 
+### Tahap 8 — Profil Vanya & kendali status admin (30 Nov 2026)
+
+- Dibuat akun Firebase Authentication `vanya@gmail.com` dengan display name **Vanya**
+  dan dokumen `users/{uid}` berisi `nama_lengkap: Vanya`, `peran: pembeli`.
+- Halaman baru `/profil` menampilkan profil Firestore real-time, peran, tanggal bergabung,
+  dan jumlah pesanan; tautan ditaruh di Beranda mode Firebase.
+- `LayananData` ditambah `streamSemuaPesanan()` dan `ubahStatusPesanan()`;
+  dashboard admin kini menampilkan pesanan nyata dan tombol ubah status.
+- Rules `orders` memberi admin izin mengubah hanya `status` + `diubah_pada`
+  lewat `diff().affectedKeys().hasOnly([...])`.
+- Test baru: `test/minggu12_admin_user_test.dart`. Total test menjadi 113.
+
 ## 2. Daftar Perbaikan
 
 | Masalah / temuan | Perbaikan | Commit |
@@ -166,7 +178,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (111 test)
+flutter test      # All tests passed! (113 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```
