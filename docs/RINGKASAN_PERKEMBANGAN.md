@@ -120,6 +120,22 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ---
 
+### Tahap 7 — Penyempurnaan demo GitHub Pages (30 Nov 2026)
+
+- Demo Pages ternyata masih memakai build lama dari `lib/main_uts.dart` (Minggu 9),
+  sehingga fitur Firebase/Firestore dan Minggu 11 tidak ikut terlihat.
+- Build diubah ke `lib/main.dart` dengan `firebase-config.demo.json` yang di-commit
+  (konfigurasi Web Firebase bersifat publik; keamanan ada di Security Rules).
+- Halaman login diberi tombol **Lanjut demo tanpa akun**, supaya dosen bisa langsung
+  meninjau seluruh prototype tanpa akun Firebase maupun Authorized Domains.
+- Katalog halaman admin tidak lagi memakai `MockProductRepository`: dibuat
+  `FirestoreProductRepository` yang menerjemahkan `CaseModel` ↔ `CaseKatalog`, sehingga
+  tambah/ubah/hapus produk tersimpan permanen di `cases`.
+- `users.peran` sekarang diisi `admin`/`pembeli` dan disinkronkan ulang saat login.
+- Rules diperketat: update/delete `cases` hanya email admin; baca `orders` hanya
+  pemilik atau admin.
+- Dokumen baru: `docs/PANDUAN_DEMO_GITHUB_PAGES.md`.
+
 ## 2. Daftar Perbaikan
 
 | Masalah / temuan | Perbaikan | Commit |
@@ -137,6 +153,12 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 | Menu aksi tetap aktif pada status terkunci | `enabled: pesanan.bisaDiubah` | `e7831af` |
 | Deskripsi `firestore.rules` di README masih versi Minggu 10 | Diselaraskan dengan Rules Minggu 11 | `0093b7b` |
 | Lokasi tab Rules sulit ditemukan di Console baru | Screenshot beranotasi `docs/lokasi-rules-m11.png` | `c5d6320` |
+| Demo GitHub Pages memakai build lama Minggu 9 | Build ulang dari `lib/main.dart` + `firebase-config.demo.json` | tahap 7 |
+| Dosen tidak punya akun Firebase sehingga tidak bisa melihat demo | Tombol "Lanjut demo tanpa akun" | tahap 7 |
+| Login Firebase gagal di Pages karena domain belum diizinkan | Panduan Authorized Domains `cacaalycha.github.io` | tahap 7 |
+| Produk admin hilang setelah refresh | `FirestoreProductRepository` menyimpan perubahan ke `cases` | tahap 7 |
+| `users.peran` tetap `mahasiswa` | Diset `admin`/`pembeli` dan disinkronkan saat login | tahap 7 |
+| Semua pengguna login bisa mengubah master data | Update/delete `cases` hanya email admin | tahap 7 |
 
 ---
 
@@ -144,7 +166,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (107 test)
+flutter test      # All tests passed! (111 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```
@@ -177,3 +199,4 @@ Hal ini tidak bisa diambil alih karena bergantung pada akun Firebase dan browser
 - [`LAPORAN_MINGGU_10.md`](LAPORAN_MINGGU_10.md)
 - [`LAPORAN_MINGGU_09.md`](LAPORAN_MINGGU_09.md)
 - [`lokasi-rules-m11.png`](lokasi-rules-m11.png)
+- [`PANDUAN_DEMO_GITHUB_PAGES.md`](PANDUAN_DEMO_GITHUB_PAGES.md)

@@ -87,17 +87,23 @@ service cloud.firestore {
     function pemilik(data) {
       return sudahMasuk() && data.id_pengguna == request.auth.uid;
     }
+    function adminEmail() {
+      return sudahMasuk() && request.auth.token.email == 'adminf@gmail.com';
+    }
     match /users/{uid} {
-      allow read, write: if sudahMasuk() && request.auth.uid == uid;
+      allow read: if sudahMasuk()
+                  && (request.auth.uid == uid || adminEmail());
+      allow write: if sudahMasuk() && request.auth.uid == uid;
     }
     match /cases/{idCase} {
       allow read: if sudahMasuk();
-      allow write: if sudahMasuk();
+      allow create: if sudahMasuk();
+      allow update, delete: if adminEmail();
     }
     match /orders/{idPesanan} {
       allow create: if pemilik(request.resource.data)
                     && request.resource.data.status == 'Menunggu';
-      allow read: if sudahMasuk();
+      allow read: if pemilik(resource.data) || adminEmail();
       allow update, delete: if pemilik(resource.data)
                             && resource.data.status == 'Menunggu';
     }
@@ -216,8 +222,10 @@ flutter run -d chrome --dart-define-from-file=firebase-config.json
 > Perhatian: setelah Rules diperketat, **akun admin** di
 > `FIREBASE_ADMIN_EMAILS` tetap tunduk pada aturan kepemilikan — admin hanya
 > mengubah/menghapus pesanan miliknya sendiri. Sementara itu halaman admin
-> kelola produk masih memakai data mock; menyambungkannya ke `cases`
-> membutuhkan Update/Delete pada master data (rencana Minggu 12).
+> kelola produk kini **tersimpan di `cases`** (`FirestoreProductRepository`),
+> dan Rules memberi wewenang update/delete master data hanya untuk email admin
+> di `firestore.rules`. Untuk akun non-admin, menu ubah/hapus produk tetap
+> ditolak oleh Rules walaupun tombol tampil di UI.
 
 ---
 

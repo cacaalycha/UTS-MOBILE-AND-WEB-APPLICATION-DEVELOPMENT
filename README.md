@@ -12,6 +12,8 @@
 > **Pembaruan Minggu 10:** data katalog dan pesanan kini tersimpan permanen di **Cloud Firestore** (tiga collection `users`, `cases`, `orders`) dan tampil real-time lewat `StreamBuilder`. Lihat [bagian 14](#14-praktikum-minggu-10--cloud-firestore), [`docs/PANDUAN_FIRESTORE_MINGGU_10.md`](docs/PANDUAN_FIRESTORE_MINGGU_10.md), dan [`docs/LAPORAN_MINGGU_10.md`](docs/LAPORAN_MINGGU_10.md).
 >
 > **Pembaruan Minggu 11:** siklus CRUD lengkap — pesanan bisa **diubah** dan **dihapus** oleh pemiliknya selama masih berstatus Menunggu, dengan dialog konfirmasi dan Security Rules kepemilikan. Lihat [bagian 15](#15-praktikum-minggu-11--crud-edit-hapus), [`docs/PANDUAN_CRUD_MINGGU_11.md`](docs/PANDUAN_CRUD_MINGGU_11.md), dan [`docs/LAPORAN_MINGGU_11.md`](docs/LAPORAN_MINGGU_11.md).
+>
+> **Penyempurnaan demo:** GitHub Pages kini memakai build terbaru, katalog admin tersimpan di Firestore, dan tersedia tombol **Lanjut demo tanpa akun**. Lihat [bagian 16](#16-penyempurnaan-demo-github-pages) dan [`docs/PANDUAN_DEMO_GITHUB_PAGES.md`](docs/PANDUAN_DEMO_GITHUB_PAGES.md).
 
 ---
 
@@ -63,7 +65,7 @@ Prototipe UTS memakai **mock data / mock repository** (tanpa backend). Mulai Min
 | `lib/widgets/components/sapaan_firestore.dart` | Sapaan real-time dari `users/{uid}` |
 | `lib/firebase_katalog_app.dart` | Root mode Firebase: menyuntik `Provider<LayananData>`, membuat profil & auto-seed `cases` |
 | `firestore.rules` | Aturan keamanan: login required + kepemilikan `orders` + status `Menunggu` (Minggu 11) |
-| `test/` | 14 file widget/unit test, **107 test** (Minggu 9, Minggu 10, dan aturan/layanan/UI Minggu 11) |
+| `test/` | 15 file widget/unit test, **111 test** (Minggu 9–11 + penyempurnaan demo GitHub Pages) |
 | `android/`, `ios/`, `web/`, `windows/`, `linux/`, `macos/` | Konfigurasi platform bawaan Flutter (termasuk **Flutter Web**) |
 | `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `.metadata` | Dependensi dan konfigurasi project |
 | `Proyek_UTS_Case_iPhone_Caca_Proposal.docx` / `.pdf` | Proposal UTS lengkap |
@@ -197,8 +199,10 @@ flutter build web --release
 ```
 
 > **Minggu 10 — setup Console (sudah selesai 22 November 2026):** database
-> Firestore `(default)` aktif pada paket Spark dan aturan `request.auth != null`
-> sudah dipublikasikan. Untuk project baru: **Databases & Storage → Firestore
+> Firestore `(default)` aktif pada paket Spark dan aturan sudah dipublikasikan
+> (Minggu 10: `request.auth != null`, Minggu 11: kepemilikan + status, lalu
+> diperketat lagi dengan aturan admin pada bagian 16). Untuk project baru:
+> **Databases & Storage → Firestore
 > Database → Create database** (Standard / Spark, `asia-southeast2` Jakarta),
 > lalu publish aturan dari `firestore.rules`. Bila database belum aktif,
 > aplikasi tetap terbuka tetapi Beranda Firestore menampilkan banner peringatan.
@@ -238,7 +242,7 @@ UTS berbasis mock. Cara mengisi konfigurasi dijelaskan di
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (107 test)
+flutter test      # All tests passed! (111 test)
 ```
 
 ### Akun Demo
@@ -429,14 +433,15 @@ kolom "Hasil nyata" dilengkapi setelah uji langsung di Chrome dan Firebase Conso
 cd D:/dev/caseipcaca
 flutter analyze
 env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
-  NO_PROXY=localhost,127.0.0.1 flutter test      # 107 test, All tests passed!
+  NO_PROXY=localhost,127.0.0.1 flutter test      # 111 test, All tests passed!
 MSYS_NO_PATHCONV=1 flutter build web --release \
   --dart-define-from-file=firebase-config.json   # √ Built build/web
 flutter run -d chrome --dart-define-from-file=firebase-config.json
 ```
 
 **Setup Console (sudah selesai 22 November 2026):** Firestore aktif pada paket
-Spark dengan database `(default)` dan aturan `request.auth != null` terpublikasi.
+Spark dengan database `(default)` dan aturan terpublikasi. Versi terbaru
+`firestore.rules` memakai aturan kepemilikan, status, dan admin (lihat bagian 16).
 Untuk project baru, caranya **Databases & Storage → Firestore Database → Create
 database** (Standard / Spark, `asia-southeast2` Jakarta) lalu **Publish** isi
 `firestore.rules`; lihat [`docs/langkah-aktifkan-firestore.png`](docs/langkah-aktifkan-firestore.png).
@@ -510,9 +515,24 @@ isi kolom **Hasil nyata** di laporan, dan simpan tiga screenshot CRUD.
 - Laporan (8 kasus uji, uji teman, refleksi, bukti commit): [`docs/LAPORAN_MINGGU_11.md`](docs/LAPORAN_MINGGU_11.md)
 - Screenshot: `screenshots/16-firestore-rules-m11.png`, `17-ubah-pesanan.png`, `18-dialog-hapus.png`
 
-`flutter analyze` bersih, `flutter test` lulus **107 test**, dan
+`flutter analyze` bersih, `flutter test` lulus **111 test**, dan
 `flutter build web --release` berhasil. Modul meminta minimal 2 commit baru
 ter-push; Minggu 11 menyumbang 3 commit bertahap.
+
+---
+
+## 16. Penyempurnaan Demo GitHub Pages
+
+Demo online kini dibangun ulang dari `lib/main.dart` (bukan lagi build lama `main_uts.dart`),
+sehingga fitur Firebase, Firestore, dan CRUD Minggu 11 ikut ter-deploy. Halaman login juga
+memiliki tombol **Lanjut demo tanpa akun** agar dosen dapat langsung meninjau prototype.
+
+Panduan lengkap — termasuk cara mengizinkan domain `cacaalycha.github.io` di Firebase
+Authentication dan cara deploy ulang — ada di
+[`docs/PANDUAN_DEMO_GITHUB_PAGES.md`](docs/PANDUAN_DEMO_GITHUB_PAGES.md).
+
+Perubahan utama: katalog admin kini tersimpan di Firestore (`cases`), peran pengguna
+disinkronkan ke `users.peran`, dan Rules membatasi ubah/hapus master data hanya untuk admin.
 
 ---
 
