@@ -217,6 +217,12 @@ class AdminDashboardPage extends StatelessWidget {
                     icon: Icons.add_rounded,
                     onPressed: () => context.push('/admin/produk/form'),
                   ),
+                  const SizedBox(height: AppSpacing.xs),
+                  SecondaryButton(
+                    label: 'Kelola Pesanan',
+                    icon: Icons.receipt_long_outlined,
+                    onPressed: () => context.go('/admin/pesanan'),
+                  ),
                   if (tampilkanPintasanFirestore) ...[
                     const SizedBox(height: AppSpacing.sm),
                     SecondaryButton(

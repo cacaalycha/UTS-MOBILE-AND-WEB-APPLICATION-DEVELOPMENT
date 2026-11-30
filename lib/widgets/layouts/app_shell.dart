@@ -63,6 +63,12 @@ const List<NavItem> adminNavItems = [
     selectedIcon: Icons.inventory_2_rounded,
     route: '/admin/produk',
   ),
+  NavItem(
+    label: 'Pesanan',
+    icon: Icons.receipt_long_outlined,
+    selectedIcon: Icons.receipt_long_rounded,
+    route: '/admin/pesanan',
+  ),
 ];
 
 /// Kerangka aplikasi responsif.

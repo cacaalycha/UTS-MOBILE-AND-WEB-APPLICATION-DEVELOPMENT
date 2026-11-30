@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/data_simulasi.dart';
 import '../pages/admin/admin_dashboard_page.dart';
+import '../pages/admin/admin_orders_page.dart';
 import '../pages/admin/admin_product_form_page.dart';
 import '../pages/admin/admin_products_page.dart';
 import '../pages/auth/login_page.dart';
@@ -20,6 +21,7 @@ import '../pages/order/detail_pesanan_page.dart';
 import '../pages/order/konfirmasi_page.dart';
 import '../pages/order/pesanan_saya_page.dart';
 import '../pages/profil/profil_page.dart';
+import '../pages/profil/ubah_profil_page.dart';
 import '../providers/auth_provider.dart';
 import '../services/firestore_status.dart';
 import '../services/layanan_data.dart';
@@ -181,6 +183,16 @@ GoRouter createRouter(
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/pesanan',
+                builder: (context, state) => AdminOrdersPage(
+                  layanan: firebaseMode ? layananMinggu10 : null,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
 
@@ -212,6 +224,12 @@ GoRouter createRouter(
         path: '/profil',
         builder: (context, state) => ProfilPage(
           layanan: firebaseMode ? layananMinggu10 : null,
+        ),
+      ),
+      GoRoute(
+        path: '/ubah-profil',
+        builder: (context, state) => UbahProfilPage(
+          layanan: layananMinggu10!,
         ),
       ),
       GoRoute(
