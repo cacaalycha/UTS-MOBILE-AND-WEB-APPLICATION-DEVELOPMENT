@@ -531,6 +531,19 @@ Panduan lengkap — termasuk cara mengizinkan domain `cacaalycha.github.io` di F
 Authentication dan cara deploy ulang — ada di
 [`docs/PANDUAN_DEMO_GITHUB_PAGES.md`](docs/PANDUAN_DEMO_GITHUB_PAGES.md).
 
+### Firebase Hosting
+
+Konfigurasi Hosting sudah disiapkan (`firebase.json`, `.firebaserc`) untuk project
+`case-iphone-caca`. Setelah `firebase login`, jalankan:
+
+```bash
+flutter build web --release --dart-define-from-file=firebase-config.demo.json
+firebase deploy --only hosting
+```
+
+URL bawaan: https://case-iphone-caca.web.app/ — panduan lengkap ada di
+[`docs/PANDUAN_FIREBASE_HOSTING.md`](docs/PANDUAN_FIREBASE_HOSTING.md).
+
 Perubahan utama: katalog admin kini tersimpan di Firestore (`cases`), peran pengguna
 disinkronkan ke `users.peran`, dan Rules membatasi ubah/hapus master data hanya untuk admin.
 
