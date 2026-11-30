@@ -93,7 +93,7 @@ kata sandi akun mana pun ke dalam file tersebut.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (116 test)
+flutter test      # All tests passed! (122 test)
 ```
 
 Cek demo: buka link di atas → klik **Lanjut demo tanpa akun** → pastikan Beranda,

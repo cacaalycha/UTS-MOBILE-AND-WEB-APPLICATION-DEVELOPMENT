@@ -164,6 +164,23 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
   Status `Dikirim` tersedia di dropdown admin, badge, filter, dan tab Pesanan Saya pelanggan.
 - Test bertambah menjadi 116.
 
+### Tahap 9 — Perbaikan alur checkout ke Firestore
+
+- Masalah: checkout pelanggan hanya menulis ke `MockOrderRepository` (memori), sedangkan
+  halaman **Kelola Pesanan** admin membaca collection `orders` Firestore. Akibatnya
+  pesanan yang dibuat pelanggan tidak pernah muncul di admin.
+- Solusi: `FirestoreOrderRepository` baru dipakai `FirebaseKatalogApp` menggantikan
+  mock saat mode Firebase. Setiap checkout dibuatkan dokumen `orders` ber-ID Firestore
+  dengan `id_pengguna = uid`, status awal **Menunggu**, item, penerima, ongkir, dan
+  metode pembayaran.
+- `PesananFirestore` diperluas dengan field checkout tanpa memutus dokumen lama;
+  mapper murni `firestore_order_mapper.dart` dipakai dua arah dan diuji terpisah.
+- Admin kini bisa mencari berdasarkan nama/telepon pelanggan; pelanggan mendapat
+  tab **Menunggu** di Pesanan Saya.
+- Verifikasi langsung lewat Firebase REST API: tulis sebagai Vanya berhasil,
+  baca sebagai admin berhasil, data uji dihapus kembali.
+- Test bertambah menjadi 122.
+
 ## 2. Daftar Perbaikan
 
 | Masalah / temuan | Perbaikan | Commit |
@@ -194,7 +211,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (116 test)
+flutter test      # All tests passed! (122 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```

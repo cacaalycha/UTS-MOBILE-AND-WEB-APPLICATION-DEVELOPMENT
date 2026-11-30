@@ -52,3 +52,6 @@ app.*.map.json
 # Isinya bukan rahasia, tetapi tetap tidak di-commit agar repo bersih dan
 # agar GitHub tidak memunculkan peringatan API key.
 firebase-config.json
+
+# Cache lokal Firebase CLI (hosting deploy).
+.firebase/
