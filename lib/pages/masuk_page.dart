@@ -157,7 +157,7 @@ class _MasukPageState extends State<MasukPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Case iPhone Caca · Firebase Authentication (Minggu 9)',
+                      'Case iPhone Caca · Toko case iPhone pilihan Anda',
                       textAlign: TextAlign.center,
                       style: tema.textTheme.bodyMedium
                           ?.copyWith(color: AppColors.textSecondary),
