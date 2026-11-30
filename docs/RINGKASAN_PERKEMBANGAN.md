@@ -160,7 +160,9 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
   halaman Profil Saya. Email dan peran tidak bisa diubah pengguna.
 - Label peran diseragamkan menjadi **ADMIN** dan **PELANGGAN**.
 - Method baru: `ubahProfilSaya()` di `LayananData`/`LayananFirestore`/`LayananMemori`.
-- Test bertambah menjadi 115.
+- Alur status diperpanjang: **Menunggu → Diproses → Dikirim → Selesai** (atau Dibatalkan).
+  Status `Dikirim` tersedia di dropdown admin, badge, filter, dan tab Pesanan Saya pelanggan.
+- Test bertambah menjadi 116.
 
 ## 2. Daftar Perbaikan
 
@@ -192,7 +194,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (115 test)
+flutter test      # All tests passed! (116 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```

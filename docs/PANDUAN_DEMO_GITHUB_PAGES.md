@@ -58,7 +58,7 @@ Panduan visual lokasi tab Rules ada di [`lokasi-rules-m11.png`](lokasi-rules-m11
 - Dashboard admin dapat mengelola produk yang tersimpan permanen di Firestore.
 - Halaman **Profil Saya** menampilkan data `users/{uid}` dan jumlah pesanan real-time.
 - Dashboard admin menampilkan pesanan Firestore dan dapat mengubah statusnya
-  (`Menunggu` → `Diproses` → `Selesai` / `Dibatalkan`).
+  (`Menunggu` → `Diproses` → `Dikirim` → `Selesai`, atau `Dibatalkan`).
 - Halaman **Kelola Pesanan** admin: pencarian, filter status, dan ubah status real-time.
 - Halaman **Ubah Profil** pelanggan: nama & nomor telepon tersimpan di Firestore.
 
@@ -93,7 +93,7 @@ kata sandi akun mana pun ke dalam file tersebut.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (115 test)
+flutter test      # All tests passed! (116 test)
 ```
 
 Cek demo: buka link di atas → klik **Lanjut demo tanpa akun** → pastikan Beranda,
