@@ -38,18 +38,18 @@ void main() {
     );
   });
 
-  test('auto-seed cases hanya sekali, berisi 4 dokumen', () async {
+  test('auto-seed cases hanya sekali, berisi seluruh katalog', () async {
     await seed();
-    expect(layanan.casesTersimpan, hasLength(4));
+    expect(layanan.casesTersimpan, hasLength(daftarCaseAwal.length));
 
     await layanan.isiCaseAwalJikaKosong();
-    expect(layanan.casesTersimpan, hasLength(4));
+    expect(layanan.casesTersimpan, hasLength(daftarCaseAwal.length));
   });
 
   test('streamDaftarCase mengirim nilai awal', () async {
     await seed();
     final daftar = await layanan.streamDaftarCase().first;
-    expect(daftar, hasLength(4));
+    expect(daftar, hasLength(daftarCaseAwal.length));
   });
 
   test('kasus uji 1 — pesanan valid tersimpan ke orders', () async {

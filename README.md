@@ -65,7 +65,7 @@ Prototipe UTS memakai **mock data / mock repository** (tanpa backend). Mulai Min
 | `lib/widgets/components/sapaan_firestore.dart` | Sapaan real-time dari `users/{uid}` |
 | `lib/firebase_katalog_app.dart` | Root mode Firebase: menyuntik `Provider<LayananData>`, membuat profil & auto-seed `cases` |
 | `firestore.rules` | Aturan keamanan: login required + kepemilikan `orders` + status `Menunggu` (Minggu 11) |
-| `test/` | 17 file widget/unit test, **122 test** (Minggu 9–11 + profil, admin, dan demo Pages) |
+| `test/` | 18 file widget/unit test, **127 test** (Minggu 9–11 + profil, admin, dan demo Pages) |
 | `android/`, `ios/`, `web/`, `windows/`, `linux/`, `macos/` | Konfigurasi platform bawaan Flutter (termasuk **Flutter Web**) |
 | `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `.metadata` | Dependensi dan konfigurasi project |
 | `Proyek_UTS_Case_iPhone_Caca_Proposal.docx` / `.pdf` | Proposal UTS lengkap |
@@ -242,7 +242,7 @@ UTS berbasis mock. Cara mengisi konfigurasi dijelaskan di
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (122 test)
+flutter test      # All tests passed! (127 test)
 ```
 
 ### Akun Demo
@@ -433,7 +433,7 @@ kolom "Hasil nyata" dilengkapi setelah uji langsung di Chrome dan Firebase Conso
 cd D:/dev/caseipcaca
 flutter analyze
 env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
-  NO_PROXY=localhost,127.0.0.1 flutter test      # 122 test, All tests passed!
+  NO_PROXY=localhost,127.0.0.1 flutter test      # 127 test, All tests passed!
 MSYS_NO_PATHCONV=1 flutter build web --release \
   --dart-define-from-file=firebase-config.json   # √ Built build/web
 flutter run -d chrome --dart-define-from-file=firebase-config.json
@@ -515,7 +515,7 @@ isi kolom **Hasil nyata** di laporan, dan simpan tiga screenshot CRUD.
 - Laporan (8 kasus uji, uji teman, refleksi, bukti commit): [`docs/LAPORAN_MINGGU_11.md`](docs/LAPORAN_MINGGU_11.md)
 - Screenshot: `screenshots/16-firestore-rules-m11.png`, `17-ubah-pesanan.png`, `18-dialog-hapus.png`
 
-`flutter analyze` bersih, `flutter test` lulus **122 test**, dan
+`flutter analyze` bersih, `flutter test` lulus **127 test**, dan
 `flutter build web --release` berhasil. Modul meminta minimal 2 commit baru
 ter-push; Minggu 11 menyumbang 3 commit bertahap.
 
@@ -566,6 +566,19 @@ Penyempurnaan lokal (mode `firebase-config.json`):
   sehingga langsung muncul di **Kelola Pesanan** admin. Status awal **Menunggu**
   sesuai Security Rules; data penerima, ongkir, metode bayar, dan tiap item ikut
   tersimpan. Pelanggan mendapat tab **Menunggu** di **Pesanan Saya**.
+- **Stok berkurang otomatis** — checkout memvalidasi ulang stok dan menulis
+  pesanan + `FieldValue.increment(-qty)` dalam **satu transaksi Firestore**;
+  stok tidak cukup membuat pesanan dibatalkan seluruhnya. Rules mengizinkan
+  pembeli hanya mengurangi stok, admin tetap bisa mengubah data master.
+- **Katalog 28 produk** — seed Firestore kini memakai seluruh katalog mock,
+  mencakup banyak tipe iPhone (Pro Max, Pro, Plus, standar, mini, SE) dengan
+  cutout kamera yang konsisten. Produk baru yang belum ada ditambahkan tanpa
+  menimpa perubahan admin.
+- **Pencarian & filter lanjutan** — katalog punya filter rentang harga,
+  pengurutan (harga, rating, stok), pencarian fitur/bahan, dan tombol
+  **Favorit** yang bisa difilter.
+- **Form admin lebih aman** — harga wajib bulat, ID produk unik, dan cutout
+  kamera divalidasi terhadap model iPhone yang dipilih.
 
 ---
 

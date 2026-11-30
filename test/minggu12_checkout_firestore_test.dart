@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:case_iphone_caca/data/data_simulasi.dart';
 import 'package:case_iphone_caca/data/repositories/impl/firestore_order_mapper.dart';
 import 'package:case_iphone_caca/data/repositories/impl/mock_order_repo.dart';
+import 'package:case_iphone_caca/data/repositories/impl/mock_product_repo.dart';
 import 'package:case_iphone_caca/models/cart_item_model.dart';
 import 'package:case_iphone_caca/models/case_model.dart';
 import 'package:case_iphone_caca/models/order_model.dart';
 import 'package:case_iphone_caca/providers/order_provider.dart';
+import 'package:case_iphone_caca/providers/product_provider.dart';
 
 CaseModel _case() => const CaseModel(
       id: 'c001',
@@ -153,6 +155,16 @@ void main() {
       expect(OrderStatus.fromLabel('Selesai'), OrderStatus.selesai);
       expect(OrderStatus.fromLabel('Dibatalkan'), OrderStatus.dibatalkan);
     });
+  });
+
+  test('checkout mode lokal mengurangi stok produk', () async {
+    final products = ProductProvider(MockProductRepository());
+    await products.loadInitialData();
+    final sebelum = products.caseById('c001')!.stock;
+
+    await products.kurangiStokLokal([_item()]);
+
+    expect(products.caseById('c001')!.stock, sebelum - 2);
   });
 
   test('pesanan checkout masuk daftar dengan status Menunggu', () async {

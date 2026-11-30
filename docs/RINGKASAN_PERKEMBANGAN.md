@@ -164,7 +164,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
   Status `Dikirim` tersedia di dropdown admin, badge, filter, dan tab Pesanan Saya pelanggan.
 - Test bertambah menjadi 116.
 
-### Tahap 9 — Perbaikan alur checkout ke Firestore
+### Tahap 10 — Perbaikan alur checkout ke Firestore
 
 - Masalah: checkout pelanggan hanya menulis ke `MockOrderRepository` (memori), sedangkan
   halaman **Kelola Pesanan** admin membaca collection `orders` Firestore. Akibatnya
@@ -180,6 +180,24 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 - Verifikasi langsung lewat Firebase REST API: tulis sebagai Vanya berhasil,
   baca sebagai admin berhasil, data uji dihapus kembali.
 - Test bertambah menjadi 122.
+
+### Tahap 11 — Katalog lengkap & transaksi stok (30 Nov 2026)
+
+- Seed `cases` disamakan dengan 28 produk mock: banyak tipe iPhone, cutout
+  kamera konsisten, deskripsi, rating, dan harga beragam. `isiCaseAwalJikaKosong()`
+  kini menambah produk yang belum ada tanpa menimpa perubahan admin dan
+  memperbaiki cutout `universal` pada 3 case lama.
+- Checkout Firestore memakai satu transaksi: validasi stok → tulis `orders` →
+  `FieldValue.increment(-qty)` pada `cases`. Rules ditambah `stokBerkurang()`
+  agar pembeli hanya bisa menurunkan stok; admin tetap memiliki akses penuh.
+  Mode prototipe melakukan pengurangan stok lokal di `ProductProvider`.
+- Katalog: filter rentang harga, pengurutan harga/rating/stok, pencarian juga
+  mencocokkan fitur, serta tombol favorit dengan filter **Favorit**.
+- Validasi admin: harga bulat, ID unik berbasis mikro detik, dan cutout kamera
+  harus cocok dengan layout perangkat yang dipilih. Daftar pesanan tahan
+  terhadap item kosong; ID pesanan tidak lagi bentrok setelah hapus.
+- Verifikasi Rules lewat REST API: pembeli boleh mengurangi stok, tidak boleh
+  menambahnya; data uji dihapus kembali. Test bertambah menjadi 127.
 
 ## 2. Daftar Perbaikan
 
@@ -211,7 +229,7 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (122 test)
+flutter test      # All tests passed! (127 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```

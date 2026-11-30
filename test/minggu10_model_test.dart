@@ -45,12 +45,17 @@ void main() {
       expect(hasil.tersedia, isTrue);
     });
 
-    test('auto-seed berisi 4 case dengan id unik', () {
-      expect(daftarCaseAwal, hasLength(4));
+    test('auto-seed berisi seluruh katalog dengan id unik', () {
+      expect(daftarCaseAwal.length, greaterThanOrEqualTo(28));
       expect(
         daftarCaseAwal.map((item) => item.idCase).toSet(),
-        hasLength(4),
+        hasLength(daftarCaseAwal.length),
       );
+      // Semua produk punya cutout dan model kompatibel yang valid.
+      for (final item in daftarCaseAwal) {
+        expect(item.modelKompatibel, isNotEmpty);
+        expect(item.cameraCutoutType, isNotEmpty);
+      }
     });
   });
 
