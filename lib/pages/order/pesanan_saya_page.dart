@@ -13,7 +13,10 @@ import '../../widgets/components/empty_state.dart';
 
 /// Halaman Pesanan Saya (H7) dengan tab status.
 class PesananSayaPage extends StatefulWidget {
-  const PesananSayaPage({super.key});
+  const PesananSayaPage({super.key, this.tampilkanPintasanFirestore = false});
+
+  /// Mode Firebase: tampilkan pintasan ke pesanan yang tersimpan di Firestore.
+  final bool tampilkanPintasanFirestore;
 
   @override
   State<PesananSayaPage> createState() => _PesananSayaPageState();
@@ -55,26 +58,36 @@ class _PesananSayaPageState extends State<PesananSayaPage>
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
-            child: orderProvider.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _OrderList(orders: orderProvider.byStatus(null)),
-                      _OrderList(
-                        orders: orderProvider.byStatus(OrderStatus.diproses),
-                        emptyTitle: 'Tidak ada pesanan diproses',
-                        emptyMessage:
-                            'Semua pesananmu sudah selesai. Buat pesanan baru dari katalog.',
-                      ),
-                      _OrderList(
-                        orders: orderProvider.byStatus(OrderStatus.selesai),
-                        emptyTitle: 'Belum ada pesanan selesai',
-                        emptyMessage:
-                            'Pesanan yang sudah selesai akan muncul di tab ini.',
-                      ),
-                    ],
-                  ),
+            child: Column(
+              children: [
+                if (widget.tampilkanPintasanFirestore)
+                  _PintasanFirestorePesanan(),
+                Expanded(
+                  child: orderProvider.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _OrderList(orders: orderProvider.byStatus(null)),
+                            _OrderList(
+                              orders:
+                                  orderProvider.byStatus(OrderStatus.diproses),
+                              emptyTitle: 'Tidak ada pesanan diproses',
+                              emptyMessage:
+                                  'Semua pesananmu sudah selesai. Buat pesanan baru dari katalog.',
+                            ),
+                            _OrderList(
+                              orders:
+                                  orderProvider.byStatus(OrderStatus.selesai),
+                              emptyTitle: 'Belum ada pesanan selesai',
+                              emptyMessage:
+                                  'Pesanan yang sudah selesai akan muncul di tab ini.',
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -256,5 +269,55 @@ class _OrderCard extends StatelessWidget {
     final hour = date.hour.toString().padLeft(2, '0');
     final minute = date.minute.toString().padLeft(2, '0');
     return '${date.day} ${months[date.month - 1]} ${date.year} · $hour:$minute';
+  }
+}
+
+/// Pintasan ke pesanan yang tersimpan permanen di Firestore.
+class _PintasanFirestorePesanan extends StatelessWidget {
+  const _PintasanFirestorePesanan();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Material(
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          onTap: () => context.push('/firestore/pesanan'),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_done_outlined,
+                    color: AppColors.primaryDark),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pesanan Firestore',
+                        style: AppTypography.caption
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        'Lihat pesanan asli yang bertahan setelah refresh.',
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -54,7 +54,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Vanya'), findsWidgets);
-    expect(find.text('PEMBELI'), findsOneWidget);
+    expect(find.text('PELANGGAN'), findsOneWidget);
     expect(find.textContaining('vanya@gmail.com'), findsWidgets);
   });
 }

@@ -149,7 +149,9 @@ GoRouter createRouter(
             routes: [
               GoRoute(
                 path: '/pesanan',
-                builder: (context, state) => const PesananSayaPage(),
+                builder: (context, state) => PesananSayaPage(
+                  tampilkanPintasanFirestore: firebaseMode,
+                ),
               ),
             ],
           ),

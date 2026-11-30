@@ -223,7 +223,7 @@ class _Sidebar extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            isAdmin ? 'PANEL ADMIN' : 'MENU UTAMA',
+            isAdmin ? 'PANEL ADMIN' : 'MENU PELANGGAN',
             style: AppTypography.caption.copyWith(
               fontSize: 12,
               letterSpacing: 0.8,

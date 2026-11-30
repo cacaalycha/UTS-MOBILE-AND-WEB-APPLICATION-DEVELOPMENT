@@ -212,7 +212,7 @@ class _BadgePeran extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Text(
-        admin ? 'ADMIN' : 'PEMBELI',
+        admin ? 'ADMIN' : 'PELANGGAN',
         style: AppTypography.caption.copyWith(
           fontSize: 12,
           fontWeight: FontWeight.w700,
