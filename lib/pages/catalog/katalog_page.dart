@@ -80,7 +80,23 @@ class KatalogPage extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        // Filter fitur
+                        // Filter rentang harga
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            for (final range in casePriceRanges)
+                              ChoiceChip(
+                                label: Text(range),
+                                selected:
+                                    products.selectedPriceRange == range,
+                                onSelected: (_) =>
+                                    products.selectPriceRange(range),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        // Filter fitur + favorit
                         Wrap(
                           spacing: AppSpacing.xs,
                           runSpacing: AppSpacing.xs,
@@ -93,8 +109,18 @@ class KatalogPage extends StatelessWidget {
                                 onSelected: (_) =>
                                     products.toggleFeature(feature),
                               ),
+                            FilterChip(
+                              avatar: const Icon(Icons.favorite_border, size: 16),
+                              label: const Text('Favorit'),
+                              selected: products.favoritesOnly,
+                              onSelected: (_) => products.toggleFavoritesOnly(),
+                            ),
                             if (products.selectedCategory != 'Semua' ||
-                                products.selectedFeatures.isNotEmpty)
+                                products.selectedFeatures.isNotEmpty ||
+                                products.selectedPriceRange !=
+                                    casePriceRanges.first ||
+                                products.favoritesOnly ||
+                                products.searchQuery.isNotEmpty)
                               ActionChip(
                                 avatar: const Icon(
                                   Icons.refresh_rounded,
@@ -105,14 +131,45 @@ class KatalogPage extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          '${cases.length} case ditemukan',
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 15,
-                            color: AppColors.textSecondary,
-                          ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${cases.length} case ditemukan',
+                              style: AppTypography.caption.copyWith(
+                                fontSize: 15,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            SizedBox(
+                              width: 150,
+                              child: DropdownButton<String>(
+                                value: products.sortBy,
+                                isExpanded: true,
+                                items: [
+                                  for (final option in caseSortOptions)
+                                    DropdownMenuItem<String>(
+                                      value: option,
+                                      child: Text(
+                                        option,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    products.selectSort(value);
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: AppSpacing.xs),
                       ],
                     ),
                   ),
@@ -157,6 +214,9 @@ class KatalogPage extends StatelessWidget {
                                   compatible: device == null
                                       ? null
                                       : item.isCompatibleWith(device),
+                                  isFavorite: products.isFavorite(item.id),
+                                  onFavorite: () =>
+                                      products.toggleFavorite(item.id),
                                   onTap: () => context.push(
                                     '/katalog/detail/${item.id}',
                                   ),
@@ -182,6 +242,9 @@ class KatalogPage extends StatelessWidget {
                               compatible: device == null
                                   ? null
                                   : item.isCompatibleWith(device),
+                              isFavorite: products.isFavorite(item.id),
+                              onFavorite: () =>
+                                  products.toggleFavorite(item.id),
                               onTap: () =>
                                   context.push('/katalog/detail/${item.id}'),
                             );

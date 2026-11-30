@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'mock/mock_cases.dart';
+
 // ============================================================================
 // Praktikum Minggu 10 — Model dokumen Cloud Firestore (Case iPhone Caca)
 //
@@ -405,60 +407,30 @@ class PesananFirestore {
       );
 }
 
-/// 4 case awal untuk auto-seed `cases` lewat WriteBatch, sepadan dengan
-/// "auto-seed 4 ruang" pada modul Minggu 10.
-const List<CaseKatalog> daftarCaseAwal = <CaseKatalog>[
-  CaseKatalog(
-    idCase: 'c001',
-    namaCase: 'Caca Clear Shield Pro Max',
-    brand: 'Caca',
-    harga: 89000,
-    stok: 24,
-    material: 'Polycarbonate',
-    fitur: <String>['Slim', 'Anti-Yellowing'],
-    modelKompatibel: <String>['ip16pm', 'ip15pm', 'ip14pm'],
-    kategori: 'Terlaris',
-  ),
-  CaseKatalog(
-    idCase: 'c002',
-    namaCase: 'Caca Armor Shockproof Pro Max',
-    brand: 'Caca',
-    harga: 129000,
-    stok: 15,
-    material: 'TPU',
-    fitur: <String>['Shockproof', 'Anti-Slip'],
-    modelKompatibel: <String>['ip16pm', 'ip15pm', 'ip14pm', 'ip13pm'],
-    kategori: 'Trending',
-  ),
-  CaseKatalog(
-    idCase: 'c003',
-    namaCase: 'Caca Leather Classic Pro Max',
-    brand: 'Caca',
-    harga: 185000,
-    stok: 8,
-    material: 'Leather',
-    fitur: <String>['Premium', 'MagSafe'],
-    modelKompatibel: <String>[
-      'ip16pm',
-      'ip15pm',
-      'ip14pm',
-      'ip13pm',
-      'ip12pm',
-    ],
-    kategori: 'Terbaru',
-  ),
-  CaseKatalog(
-    idCase: 'c016',
-    namaCase: 'Caca Slim Matte iPhone 15',
-    brand: 'Caca',
-    harga: 99000,
-    stok: 20,
-    material: 'Silicone',
-    fitur: <String>['Slim', 'Matte'],
-    modelKompatibel: <String>['ip15', 'ip15plus', 'ip14'],
-    kategori: 'Terlaris',
-  ),
-];
+/// Produk awal untuk auto-seed collection `cases`.
+///
+/// Sumbernya disamakan dengan katalog mock (28 case) supaya mode Firebase dan
+/// demo menampilkan katalog yang sama, lengkap dengan cutout kamera yang
+/// konsisten untuk berbagai tipe iPhone.
+final List<CaseKatalog> daftarCaseAwal = mockCases
+    .map(
+      (item) => CaseKatalog(
+        idCase: item.id,
+        namaCase: item.name,
+        brand: item.brand,
+        harga: item.price,
+        stok: item.stock,
+        material: item.material,
+        fitur: List<String>.from(item.features),
+        modelKompatibel: List<String>.from(item.compatibleModelIds),
+        kategori: item.category,
+        cameraCutoutType: item.cameraCutoutType,
+        deskripsi: item.description,
+        rating: item.rating,
+        gambarUrl: item.imageUrl,
+      ),
+    )
+    .toList();
 
 /// Daftar jam pengambilan untuk dropdown Form Pesanan.
 const List<String> daftarJamPengambilan = <String>[

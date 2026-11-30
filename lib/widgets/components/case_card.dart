@@ -16,10 +16,16 @@ class CaseCard extends StatelessWidget {
     this.onTap,
     this.compatible,
     this.compact = false,
+    this.isFavorite = false,
+    this.onFavorite,
   });
 
   final CaseModel caseItem;
   final VoidCallback? onTap;
+
+  /// Tombol simpan favorit (opsional).
+  final bool isFavorite;
+  final VoidCallback? onFavorite;
 
   /// null = status kompatibilitas tidak ditampilkan.
   final bool? compatible;
@@ -48,14 +54,38 @@ class CaseCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      caseItem.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: compact ? 16 : 18,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            caseItem.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: compact ? 16 : 18,
+                            ),
+                          ),
+                        ),
+                        if (onFavorite != null)
+                          InkWell(
+                            onTap: onFavorite,
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: Icon(
+                                isFavorite
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                size: 20,
+                                color: isFavorite
+                                    ? AppColors.error
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

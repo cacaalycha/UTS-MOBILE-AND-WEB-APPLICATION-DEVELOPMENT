@@ -86,18 +86,46 @@ class LayananFirestore implements LayananData {
 
   @override
   Future<void> isiCaseAwalJikaKosong() async {
-    // Cek cepat: cukup satu dokumen untuk tahu collection sudah terisi.
-    final cek = await _db.collection('cases').limit(1).get();
-    if (cek.docs.isNotEmpty) return;
+    // ISI PRODUK YANG BELUM ADA — tidak menimpa perubahan admin.
+    // Koleksi lama hanya punya 4 case; pengguna yang sudah punya data tetap
+    // mendapat 24 produk baru tanpa kehilaran harga/stok yang diedit.
+    final snap = await _db.collection('cases').get();
+    final tersimpan = <String, QueryDocumentSnapshot<Map<String, dynamic>>>{
+      for (final doc in snap.docs) doc.id: doc,
+    };
+    final seedById = <String, CaseKatalog>{
+      for (final item in daftarCaseAwal) item.idCase: item,
+    };
 
     final batch = _db.batch();
+    var adaPerubahan = false;
+
     for (final caseItem in daftarCaseAwal) {
+      if (tersimpan.containsKey(caseItem.idCase)) continue;
       batch.set(
         _db.collection('cases').doc(caseItem.idCase),
         _caseKePayload(caseItem),
       );
+      adaPerubahan = true;
     }
-    await batch.commit();
+
+    // Perbaikan data lama: 3 case awal dulu punya cutout 'universal' sehingga
+    // salah cocok dengan semua iPhone. Perbarui hanya field cutout bila masih
+    // kosong/universal.
+    for (final entry in tersimpan.entries) {
+      final seed = seedById[entry.key];
+      if (seed == null || seed.cameraCutoutType == 'universal') continue;
+      final cutout = entry.value.data()['camera_cutout_type'] as String?;
+      if (cutout == null || cutout.isEmpty || cutout == 'universal') {
+        batch.update(
+          entry.value.reference,
+          <String, dynamic>{'camera_cutout_type': seed.cameraCutoutType},
+        );
+        adaPerubahan = true;
+      }
+    }
+
+    if (adaPerubahan) await batch.commit();
   }
 
   Map<String, dynamic> _caseKePayload(CaseKatalog caseItem) => {
