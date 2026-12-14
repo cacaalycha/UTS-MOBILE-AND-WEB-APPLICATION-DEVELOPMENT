@@ -128,5 +128,6 @@ OrderModel orderDariFirestore(Map<String, dynamic> data, String docId) {
     shippingAddress: (data['alamat_pengiriman'] as String?) ?? '',
     paymentMethod: (data['metode_pembayaran'] as String?) ?? '',
     note: (data['catatan'] as String?) ?? '',
+    alasanPembatalan: (data['alasan_pembatalan'] as String?) ?? '',
   );
 }

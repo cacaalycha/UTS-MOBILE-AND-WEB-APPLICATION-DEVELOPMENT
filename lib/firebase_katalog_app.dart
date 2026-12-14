@@ -77,8 +77,8 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
 
     _router = createRouter(
       _authProvider,
-      // Admin (FIREBASE_ADMIN_EMAILS) langsung ke panel admin;
-      // pembeli tetap ke Beranda katalog.
+      // Awalnya pakai admin bootstrap dari FIREBASE_ADMIN_EMAILS; setelah
+      // users/{uid} terbaca, peran Console akan menggantikan nilai ini.
       initialLocation: _authProvider.isAdmin ? '/admin' : '/beranda',
       firebaseMode: true,
       layananMinggu10: _layananMinggu10,
@@ -108,6 +108,12 @@ class _FirebaseKatalogAppState extends State<FirebaseKatalogApp> {
         namaLengkap: nama,
       );
       await _layananMinggu10.isiCaseAwalJikaKosong();
+
+      // Lapisan klien RBAC: peran pada users/{uid} (bisa diubah lewat
+      // Firebase Console) menggantikan peran bootstrap dari email.
+      final profil = await _layananMinggu10.streamProfilSaya().first;
+      _authProvider.terapkanPeranDariFirestore(profil?.peran);
+
       _statusFirestore.berhasil();
     } catch (kesalahan) {
       _statusFirestore.gagal(kesalahan);

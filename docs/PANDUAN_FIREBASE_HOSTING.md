@@ -33,7 +33,7 @@ Browser akan terbuka untuk login dengan akun Google yang memiliki akses ke proje
 cd /d D:\dev\caseipcaca
 flutter build web --release --dart-define-from-file=firebase-config.demo.json
 firebase use case-iphone-caca
-firebase deploy --only hosting
+firebase deploy --only hosting,firestore:rules
 ```
 
 Di akhir proses, Firebase CLI akan mencetak:
@@ -69,11 +69,12 @@ Rules terbaru sudah dipublish ke project `case-iphone-caca` lewat:
 firebase deploy --only firestore:rules
 ```
 
-Konfigurasi `firestore.rules` ada di `firebase.json`. Rules mengizinkan admin
-`adminf@gmail.com` mengubah hanya field `status` dan `diubah_pada` pada `orders`.
-Jika Anda mengubah file `firestore.rules`, jalankan ulang perintah di atas —
-rules lama yang masih terpasang membuat tombol ubah status ditolak dengan
-`permission-denied`.
+Konfigurasi `firestore.rules` ada di `firebase.json`. Rules terbaru mengenali admin
+dari `users/{uid}.peran == 'admin'` (atau email bootstrap `adminf@gmail.com`) dan
+mengizinkan admin mengubah `status`, `diubah_pada`, dan `alasan_pembatalan` pada
+`orders`. Pengguna dilarang menaikkan perannya sendiri. Jika Anda mengubah file
+`firestore.rules`, jalankan ulang perintah di atas — rules lama yang masih terpasang
+membuat tombol ubah status ditolak dengan `permission-denied`.
 
 ## 6. Peran yang aktif di aplikasi
 
@@ -82,5 +83,7 @@ rules lama yang masih terpasang membuat tombol ubah status ditolak dengan
 | Admin | `adminf@gmail.com` | Dashboard, kelola produk, lihat semua pesanan, ubah status pesanan |
 | Pelanggan | akun lain, mis. `vanya@gmail.com` | Beranda, katalog, keranjang, checkout, profil, pesanan sendiri |
 
-Peran admin ditentukan oleh `FIREBASE_ADMIN_EMAILS` di config dan dicerminkan ke field
-`users.peran`. Halaman profil menampilkan label **ADMIN** atau **PELANGGAN**.
+Nilai awal admin diambil dari `FIREBASE_ADMIN_EMAILS` di config, lalu aplikasi membaca
+`users/{uid}.peran` setelah login. Admin tambahan dapat ditetapkan lewat Firebase
+Console dengan mengubah field `peran` menjadi `admin`. Halaman profil menampilkan label
+**ADMIN** atau **PELANGGAN**.

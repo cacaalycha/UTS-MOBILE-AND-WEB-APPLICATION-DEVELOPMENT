@@ -169,6 +169,7 @@ GoRouter createRouter(
                 path: '/admin',
                 builder: (context, state) => AdminDashboardPage(
                   tampilkanPintasanFirestore: firebaseMode,
+                  layanan: firebaseMode ? layananMinggu10 : null,
                 ),
               ),
             ],

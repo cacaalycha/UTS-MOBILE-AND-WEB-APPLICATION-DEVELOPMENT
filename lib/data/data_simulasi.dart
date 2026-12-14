@@ -296,6 +296,7 @@ class PesananFirestore {
     required this.jam,
     this.status = statusMenunggu,
     this.catatan = '',
+    this.alasanPembatalan = '',
     this.dibuatPada,
     this.diubahPada,
     this.namaPelanggan = '',
@@ -328,6 +329,9 @@ class PesananFirestore {
 
   final String status;
   final String catatan;
+
+  /// Alasan wajib (minimal 5 karakter) saat admin membatalkan pesanan.
+  final String alasanPembatalan;
   final DateTime? dibuatPada;
 
   /// Diisi oleh `FieldValue.serverTimestamp()` pada operasi ubah (Minggu 11).
@@ -349,6 +353,36 @@ class PesananFirestore {
   bool get bisaDiubah =>
       status.toLowerCase() == statusMenunggu.toLowerCase();
 
+  PesananFirestore copyWith({
+    String? status,
+    String? alasanPembatalan,
+    DateTime? diubahPada,
+  }) =>
+      PesananFirestore(
+        idPesanan: idPesanan,
+        idPengguna: idPengguna,
+        idCase: idCase,
+        namaCase: namaCase,
+        namaModelIphone: namaModelIphone,
+        jumlah: jumlah,
+        hargaSatuan: hargaSatuan,
+        totalHarga: totalHarga,
+        tanggal: tanggal,
+        jam: jam,
+        status: status ?? this.status,
+        catatan: catatan,
+        alasanPembatalan: alasanPembatalan ?? this.alasanPembatalan,
+        dibuatPada: dibuatPada,
+        diubahPada: diubahPada ?? this.diubahPada,
+        namaPelanggan: namaPelanggan,
+        nomorTelepon: nomorTelepon,
+        alamatPengiriman: alamatPengiriman,
+        metodePembayaran: metodePembayaran,
+        subtotal: subtotal,
+        ongkir: ongkir,
+        daftarItem: daftarItem,
+      );
+
   Map<String, dynamic> toMap() => {
         'id_pesanan': idPesanan,
         'id_pengguna': idPengguna,
@@ -362,6 +396,7 @@ class PesananFirestore {
         'jam': jam,
         'status': status,
         'catatan': catatan,
+        'alasan_pembatalan': alasanPembatalan,
         'dibuat_pada': dibuatPada?.toIso8601String(),
         'diubah_pada': diubahPada?.toIso8601String(),
         'nama_pelanggan': namaPelanggan,
@@ -390,6 +425,7 @@ class PesananFirestore {
         jam: (map['jam'] as String?) ?? '',
         status: (map['status'] as String?) ?? statusMenunggu,
         catatan: (map['catatan'] as String?) ?? '',
+        alasanPembatalan: (map['alasan_pembatalan'] as String?) ?? '',
         dibuatPada: bacaWaktu(map['dibuat_pada']),
         diubahPada: bacaWaktu(map['diubah_pada']),
         namaPelanggan: (map['nama_pelanggan'] as String?) ?? '',

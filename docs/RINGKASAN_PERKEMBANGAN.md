@@ -199,6 +199,19 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 - Verifikasi Rules lewat REST API: pembeli boleh mengurangi stok, tidak boleh
   menambahnya; data uji dihapus kembali. Test bertambah menjadi 127.
 
+### Tahap 12 — Audit M14 & penuntasan M15 (14 Des 2026)
+
+- Delapan test case empat kondisi (benar/salah/kosong/offline) dan Bug Log
+  P0/P1/P2 ditulis di `LAPORAN_MINGGU_14.md` dan `BUG_LOG.md`.
+- Error state Firestore dilengkapi tombol **Coba Lagi** + `ValueKey(_percobaan)`
+  pada Daftar Case, Pesanan Saya, Kelola Pesanan, dan Profil.
+- RBAC 3 lapis: peran `users/{uid}.peran` dibaca klien setelah login dan
+  diperiksa Rules; user dilarang menaikkan peran sendiri.
+- Pembatalan pesanan mewajibkan alasan ≥5 karakter; alasan tampil di admin
+  dan Pesanan Saya pelanggan.
+- Dashboard Admin menampilkan KPI bisnis dari `hitungMetrikBisnis()`.
+- Verifikasi akhir: analyze bersih, **137 test** lulus, build & deploy sukses.
+
 ## 2. Daftar Perbaikan
 
 | Masalah / temuan | Perbaikan | Commit |
@@ -229,13 +242,13 @@ menelusuri progres lewat riwayat commit, bukan hanya melihat hasil akhir.
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # All tests passed! (127 test)
+flutter test      # All tests passed! (137 test)
 flutter build web --release --dart-define-from-file=firebase-config.json
                   # √ Built build/web
 ```
 
 Repository bersih, tidak ada commit yang belum ter-push, dan `HEAD` lokal sama dengan
-`refs/heads/main` di GitHub (`c5d6320`).
+`refs/heads/main` di GitHub.
 
 ---
 
@@ -243,19 +256,20 @@ Repository bersih, tidak ada commit yang belum ter-push, dan `HEAD` lokal sama d
 
 Hal ini tidak bisa diambil alih karena bergantung pada akun Firebase dan browser milik sendiri:
 
-1. Salin isi `firestore.rules` ke Firebase Console → **Rules** → **Publish**.
-2. Uji manual di Chrome dan isi kolom **Hasil nyata** di `docs/LAPORAN_MINGGU_11.md`.
-3. Simpan screenshot:
-   - `screenshots/16-firestore-rules-m11.png`
-   - `screenshots/17-ubah-pesanan.png`
-   - `screenshots/18-dialog-hapus.png`
-   - serta `screenshots/12-firestore-*.png` sampai `15-firestore-rules.png` untuk Minggu 10.
-4. Buat video presentasi UTS maksimal 10 menit sesuai ketentuan dosen.
+1. Uji manual di Chrome dengan dua peran (Vanya → admin → Vanya) memakai
+   https://case-iphone-caca.web.app/ dan isi kolom **Hasil nyata** bila dosen
+   meminta bukti tertulis.
+2. Simpan screenshot Firebase Console/Firestore bila diperlukan untuk pengumpulan;
+   file tidak disertakan di repo agar tidak dibuat-reka.
+3. Buat video presentasi UTS maksimal 10 menit sesuai ketentuan dosen.
 
 ---
 
 ## 5. Dokumen Terkait
 
+- [`LAPORAN_MINGGU_14.md`](LAPORAN_MINGGU_14.md)
+- [`BUG_LOG.md`](BUG_LOG.md)
+- [`LAPORAN_MINGGU_15.md`](LAPORAN_MINGGU_15.md)
 - [`PANDUAN_CRUD_MINGGU_11.md`](PANDUAN_CRUD_MINGGU_11.md)
 - [`LAPORAN_MINGGU_11.md`](LAPORAN_MINGGU_11.md)
 - [`PANDUAN_FIRESTORE_MINGGU_10.md`](PANDUAN_FIRESTORE_MINGGU_10.md)

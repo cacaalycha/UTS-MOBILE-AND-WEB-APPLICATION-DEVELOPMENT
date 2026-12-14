@@ -1,20 +1,17 @@
-// Praktikum Minggu 11 — Cloud Firestore (Case iPhone Caca)
+// Case iPhone Caca — Firestore Security Rules (RBAC 3 lapis)
 //
 // Salin seluruh isi file ini ke Firebase Console:
 //   Build > Firestore Database > tab Rules > Publish
 //
-// Perubahan dari Minggu 10: tulisan tidak lagi "semua yang login boleh semua".
-// Sekarang berlaku aturan KEPEMILIKAN:
-//   - users/{uid}     dibaca pemilik/admin, ditulis hanya pemiliknya.
-//   - cases/{id_case} master data: create oleh pengguna login,
-//                     update/delete hanya email admin.
-//   - orders/{id}     buat hanya dengan id_pengguna == uid dan status Menunggu;
-//                     dibaca pemilik/admin; ubah/hapus hanya oleh pemilik
-//                     DAN status masih Menunggu.
+// Tiga lapis keamanan:
+//   1. UI: router memisahkan halaman admin dan pembeli.
+//   2. Layanan: validasi status dan alasan pembatalan di kode aplikasi.
+//   3. Rules (file ini): penjagaan terakhir bila API dipanggil langsung.
 //
-// Aturan bisnis yang sama juga ditulis di kode (lib/data/data_simulasi.dart)
-// supaya pesan galat di UI jelas. Rules ini adalah lapisan pengaman terakhir
-// bila API dipanggil langsung dari luar aplikasi.
+// Peran admin dikenali dari dokumen users/{uid}.peran == 'admin' yang
+// ditetapkan sadar lewat Firebase Console. Email adminf@gmail.com tetap
+// diizinkan sebagai bootstrap agar demo lama tidak berubah. User biasa
+// TIDAK boleh menaikkan perannya sendiri lewat update dokumen users.
 
 rules_version = '2';
 
@@ -28,16 +25,34 @@ service cloud.firestore {
       return sudahMasuk() && data.id_pengguna == request.auth.uid;
     }
 
-    // Email admin harus sama dengan FIREBASE_ADMIN_EMAILS di aplikasi.
-    // Ubah di sini bila alamat admin diganti.
-    function adminEmail() {
-      return sudahMasuk() && request.auth.token.email == 'adminf@gmail.com';
+    // Admin bootstrap (demo) ATAU admin yang ditetapkan lewat Console
+    // dengan mengubah field peran pada users/{uid} menjadi 'admin'.
+    function adalahAdmin() {
+      return sudahMasuk() && (
+        request.auth.token.email == 'adminf@gmail.com'
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid))
+                  .data.peran == 'admin')
+      );
     }
 
     match /users/{uid} {
       allow read: if sudahMasuk()
-                  && (request.auth.uid == uid || adminEmail());
-      allow write: if sudahMasuk() && request.auth.uid == uid;
+                  && (request.auth.uid == uid || adalahAdmin());
+
+      // create: user hanya bisa membuat profil sendiri dan tidak boleh
+      // menetapkan peran admin kecuali email bootstrap.
+      allow create: if request.auth.uid == uid
+                    && (request.resource.data.get('peran', 'pembeli') != 'admin'
+                        || request.auth.token.email == 'adminf@gmail.com');
+
+      // update: peran tidak boleh diubah sendiri. Email bootstrap boleh
+      // memperbaiki peran; admin Console mengubah peran lewat Console.
+      allow update: if request.auth.uid == uid
+                    && (request.resource.data.get('peran', resource.data.peran)
+                            == resource.data.peran
+                        || request.auth.token.email == 'adminf@gmail.com');
+      allow delete: if adalahAdmin();
     }
 
     // Pembeli boleh mengurangi stok saat checkout, tetapi tidak boleh
@@ -45,8 +60,8 @@ service cloud.firestore {
     function stokBerkurang() {
       return sudahMasuk()
              && request.resource.data.diff(resource.data)
-                   .affectedKeys()
-                   .hasOnly(['stok'])
+                     .affectedKeys()
+                     .hasOnly(['stok'])
              && request.resource.data.stok is int
              && request.resource.data.stok >= 0
              && request.resource.data.stok <= resource.data.stok;
@@ -57,22 +72,22 @@ service cloud.firestore {
       // Seed produk awal boleh dilakukan pengguna login pertama.
       // Ubah data master hanya admin; pembeli hanya mengurangi stok.
       allow create: if sudahMasuk();
-      allow update: if adminEmail() || stokBerkurang();
-      allow delete: if adminEmail();
+      allow update: if adalahAdmin() || stokBerkurang();
+      allow delete: if adalahAdmin();
     }
 
-    // Admin hanya boleh mengubah field status (dan jejak audit) dari dashboard.
+    // Admin hanya boleh mengubah status, jejak audit, dan alasan pembatalan.
     function adminUbahStatus() {
-      return adminEmail()
+      return adalahAdmin()
              && request.resource.data.diff(resource.data)
-                   .affectedKeys()
-                   .hasOnly(['status', 'diubah_pada']);
+                     .affectedKeys()
+                     .hasOnly(['status', 'diubah_pada', 'alasan_pembatalan']);
     }
 
     match /orders/{idPesanan} {
       allow create: if pemilik(request.resource.data)
                     && request.resource.data.status == 'Menunggu';
-      allow read: if pemilik(resource.data) || adminEmail();
+      allow read: if pemilik(resource.data) || adalahAdmin();
       allow update: if (pemilik(resource.data)
                         && resource.data.status == 'Menunggu')
                     || adminUbahStatus();

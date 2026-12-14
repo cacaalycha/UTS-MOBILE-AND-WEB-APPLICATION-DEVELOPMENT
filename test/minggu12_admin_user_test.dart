@@ -36,6 +36,39 @@ void main() {
         throwsA(isA<OperasiDitolakException>()),
       );
     });
+
+    test('pembatalan wajib alasan minimal 5 karakter', () async {
+      final LayananData layanan = LayananMemori(uid: 'admin');
+      addTearDown(layanan.dispose);
+
+      await layanan.tambahPesanan(
+        caseItem: daftarCaseAwal.first,
+        namaModelIphone: 'iPhone 15',
+        jumlah: 1,
+        tanggal: '2026-12-02',
+        jam: daftarJamPengambilan.first,
+      );
+      final id = (await layanan.streamSemuaPesanan().first).first.idPesanan;
+
+      expect(
+        layanan.ubahStatusPesanan(id, statusDibatalkan, alasan: 'x'),
+        throwsA(isA<OperasiDitolakException>()),
+      );
+      expect(
+        (await layanan.streamSemuaPesanan().first).first.status,
+        statusMenunggu,
+      );
+
+      await layanan.ubahStatusPesanan(
+        id,
+        statusDibatalkan,
+        alasan: 'Stok habis',
+      );
+      final dibatalkan = (await layanan.streamSemuaPesanan().first).first;
+      expect(dibatalkan.status, statusDibatalkan);
+      expect(dibatalkan.alasanPembatalan, 'Stok habis');
+      expect(dibatalkan.namaPelanggan, isNotNull);
+    });
   });
 
   testWidgets('halaman profil menampilkan nama Vanya dari Firestore', (

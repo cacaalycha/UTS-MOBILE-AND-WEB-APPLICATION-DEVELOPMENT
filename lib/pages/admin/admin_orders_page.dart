@@ -10,6 +10,65 @@ import '../../models/order_model.dart';
 import '../../providers/order_provider.dart';
 import '../../services/layanan_data.dart';
 
+/// Dialog alasan wajib saat admin membatalkan pesanan (Minggu 15).
+/// Mengembalikan `null` bila admin membatalkan dialog.
+Future<String?> mintaAlasanPembatalan(
+  BuildContext context, {
+  required String namaCase,
+}) async {
+  final pengontrol = TextEditingController();
+  final kunciForm = GlobalKey<FormState>();
+  return showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Batalkan pesanan?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Pesanan $namaCase akan dibatalkan.'),
+          const SizedBox(height: AppSpacing.sm),
+          Form(
+            key: kunciForm,
+            child: TextFormField(
+              key: const Key('field_alasan_pembatalan'),
+              controller: pengontrol,
+              maxLines: 3,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'Alasan pembatalan',
+                hintText: 'Minimal 5 karakter, cth: Stok habis',
+                helperText: 'Alasan ini tampil di Pesanan Saya pelanggan.',
+                border: OutlineInputBorder(),
+              ),
+              validator: (nilai) {
+                final bersih = (nilai ?? '').trim();
+                if (bersih.length < 5) return 'Alasan minimal 5 karakter';
+                return null;
+              },
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const Key('tombol_konfirmasi_pembatalan'),
+          onPressed: () {
+            if (kunciForm.currentState?.validate() ?? false) {
+              Navigator.pop(dialogContext, pengontrol.text.trim());
+            }
+          },
+          child: const Text('Batalkan pesanan'),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Halaman admin untuk mengelola pesanan: pencarian, filter status, dan ubah status.
 ///
 /// Pada mode Firebase memakai `streamSemuaPesanan()` dari Firestore secara real-time.
@@ -123,7 +182,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
   }
 }
 
-class _DaftarFirestore extends StatelessWidget {
+class _DaftarFirestore extends StatefulWidget {
   const _DaftarFirestore({
     required this.layanan,
     required this.cocok,
@@ -135,26 +194,39 @@ class _DaftarFirestore extends StatelessWidget {
   final String filterStatus;
 
   @override
+  State<_DaftarFirestore> createState() => _DaftarFirestoreState();
+}
+
+class _DaftarFirestoreState extends State<_DaftarFirestore> {
+  int _percobaan = 0;
+
+  void _cobaLagi() => setState(() => _percobaan++);
+
+  @override
   Widget build(BuildContext context) {
+    final layanan = widget.layanan;
     return StreamBuilder<List<PesananFirestore>>(
+      key: ValueKey(_percobaan),
       stream: layanan.streamSemuaPesanan(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _Pesan(
             icon: Icons.cloud_off_outlined,
             teks: 'Gagal memuat pesanan: ${snapshot.error}',
+            actionLabel: 'Coba Lagi',
+            onAction: _cobaLagi,
           );
         }
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         final semua = snapshot.data!.where((p) {
-          final lolosStatus =
-              filterStatus == 'Semua' || p.status == filterStatus;
+          final lolosStatus = widget.filterStatus == 'Semua' ||
+              p.status == widget.filterStatus;
           final teks =
               '${p.idPesanan} ${p.idPengguna} ${p.namaCase} '
               '${p.namaModelIphone} ${p.namaPelanggan} ${p.nomorTelepon}';
-          return lolosStatus && cocok(teks);
+          return lolosStatus && widget.cocok(teks);
         }).toList();
 
         if (semua.isEmpty) {
@@ -174,16 +246,35 @@ class _DaftarFirestore extends StatelessWidget {
               judul: '${p.namaCase} · ${p.namaModelIphone}',
               subtitle:
                   '${p.idPesanan} · ${p.namaPelanggan.isEmpty ? p.idPengguna : p.namaPelanggan}\n'
-                  '${p.idPengguna} · ${p.tanggal} ${p.jam} · ${p.jumlah} unit',
+                  '${p.idPengguna} · ${p.tanggal} ${p.jam} · ${p.jumlah} unit'
+                  '${p.alasanPembatalan.isEmpty ? '' : '\nAlasan: ${p.alasanPembatalan}'}',
               total: formatRupiah(p.totalHarga),
               status: p.status,
               statuses: daftarStatusAdmin,
               onUbah: (status) async {
+                String? alasan;
+                if (status == statusDibatalkan) {
+                  alasan = await mintaAlasanPembatalan(
+                    context,
+                    namaCase: p.namaCase,
+                  );
+                  if (alasan == null) return;
+                }
                 try {
-                  await layanan.ubahStatusPesanan(p.idPesanan, status);
+                  await layanan.ubahStatusPesanan(
+                    p.idPesanan,
+                    status,
+                    alasan: alasan,
+                  );
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${p.namaCase} → $status')),
+                      SnackBar(
+                        content: Text(
+                          alasan == null
+                              ? '${p.namaCase} → $status'
+                              : '${p.namaCase} → $status · $alasan',
+                        ),
+                      ),
                     );
                   }
                 } catch (error) {
@@ -254,10 +345,23 @@ class _DaftarMock extends StatelessWidget {
           onUbah: (status) async {
             final enumStatus = _dariLabel(status);
             if (enumStatus == null) return;
+            String? alasan;
+            if (status == statusDibatalkan) {
+              final namaCase =
+                  o.items.isEmpty ? o.id : o.items.first.caseName;
+              alasan = await mintaAlasanPembatalan(context, namaCase: namaCase);
+              if (alasan == null) return;
+            }
             await orders.updateStatus(o.id, enumStatus);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${o.id} → $status')),
+                SnackBar(
+                  content: Text(
+                    alasan == null
+                        ? '${o.id} → $status'
+                        : '${o.id} → $status · $alasan',
+                  ),
+                ),
               );
             }
           },
@@ -374,10 +478,17 @@ class _Kartu extends StatelessWidget {
 }
 
 class _Pesan extends StatelessWidget {
-  const _Pesan({required this.icon, required this.teks});
+  const _Pesan({
+    required this.icon,
+    required this.teks,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final IconData icon;
   final String teks;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -396,6 +507,14 @@ class _Pesan extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                key: const Key('tombol_coba_lagi_pesanan'),
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
+            ],
           ],
         ),
       ),

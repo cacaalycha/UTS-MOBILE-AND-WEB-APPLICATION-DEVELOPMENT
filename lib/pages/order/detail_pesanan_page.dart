@@ -86,6 +86,26 @@ class DetailPesananPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (order.alasanPembatalan.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: AppSpacing.sm),
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySurface,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusSm,
+                        ),
+                        border: Border.all(color: AppColors.error),
+                      ),
+                      child: Text(
+                        'Alasan pembatalan: ${order.alasanPembatalan}',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     'Item pesanan',

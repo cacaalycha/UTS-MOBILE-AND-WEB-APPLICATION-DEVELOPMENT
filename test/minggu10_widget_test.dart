@@ -68,6 +68,24 @@ void main() {
     expect(find.text('Gagal memuat daftar case'), findsOneWidget);
   });
 
+  testWidgets('Daftar Case — Coba Lagi memulihkan stream saat koneksi pulih',
+      (tester) async {
+    final gagal = LayananMemori()..simulasiError = true;
+    addTearDown(gagal.dispose);
+    await gagal.isiCaseAwalJikaKosong();
+
+    await tester.pumpWidget(bungkus(DaftarCasePage(layanan: gagal)));
+    await tester.pumpAndSettle();
+    expect(find.text('Gagal memuat daftar case'), findsOneWidget);
+
+    gagal.simulasiError = false;
+    await tester.tap(find.text('Coba Lagi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gagal memuat daftar case'), findsNothing);
+    expect(find.text(daftarCaseAwal.first.namaCase), findsWidgets);
+  });
+
   testWidgets('Pesanan Saya — keadaan kosong', (tester) async {
     await tester.pumpWidget(
       bungkus(PesananSayaFirestorePage(layanan: layanan)),

@@ -27,7 +27,7 @@ class _PesananSayaPageState extends State<PesananSayaPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
   }
 
   @override
@@ -51,6 +51,7 @@ class _PesananSayaPageState extends State<PesananSayaPage>
             Tab(text: 'Diproses'),
             Tab(text: 'Dikirim'),
             Tab(text: 'Selesai'),
+            Tab(text: 'Dibatalkan'),
           ],
         ),
       ),
@@ -94,6 +95,14 @@ class _PesananSayaPageState extends State<PesananSayaPage>
                               emptyTitle: 'Belum ada pesanan selesai',
                               emptyMessage:
                                   'Pesanan yang sudah selesai akan muncul di tab ini.',
+                            ),
+                            _OrderList(
+                              orders: orderProvider.byStatus(
+                                OrderStatus.dibatalkan,
+                              ),
+                              emptyTitle: 'Belum ada pesanan dibatalkan',
+                              emptyMessage:
+                                  'Alasan pembatalan admin tampil di pesanan yang dibatalkan.',
                             ),
                           ],
                         ),
@@ -191,6 +200,17 @@ class _OrderCard extends StatelessWidget {
                   StatusBadge(status: order.status),
                 ],
               ),
+              if (order.alasanPembatalan.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    'Alasan: ${order.alasanPembatalan}',
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 13,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Divider(),

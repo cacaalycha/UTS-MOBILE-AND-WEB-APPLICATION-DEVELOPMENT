@@ -16,15 +16,26 @@ import '../../widgets/components/empty_state.dart';
 /// Membaca `collection('cases').snapshots()` lewat [StreamBuilder] dan
 /// menangani tiga keadaan: waiting (loading), error (Rules / koneksi), dan
 /// data (kosong atau terisi).
-class DaftarCasePage extends StatelessWidget {
+class DaftarCasePage extends StatefulWidget {
   const DaftarCasePage({super.key, this.layanan});
 
   /// Injeksi `LayananMemori()` untuk widget test.
   final LayananData? layanan;
 
   @override
+  State<DaftarCasePage> createState() => _DaftarCasePageState();
+}
+
+class _DaftarCasePageState extends State<DaftarCasePage> {
+  /// ValueKey dipakai supaya "Coba Lagi" benar-benar membuka langganan baru,
+  /// bukan hanya mengganti pesan galat (pola ketahanan Minggu 14).
+  int _percobaan = 0;
+
+  void _cobaLagi() => setState(() => _percobaan++);
+
+  @override
   Widget build(BuildContext context) {
-    final service = layanan ?? context.read<LayananData>();
+    final service = widget.layanan ?? context.read<LayananData>();
 
     return Scaffold(
       appBar: AppBar(
@@ -44,6 +55,7 @@ class DaftarCasePage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: StreamBuilder<List<CaseKatalog>>(
+              key: ValueKey(_percobaan),
               stream: service.streamDaftarCase(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
@@ -52,21 +64,24 @@ class DaftarCasePage extends StatelessWidget {
                 }
 
                 if (snapshot.hasError) {
-                  return const EmptyState(
+                  return EmptyState(
                     title: 'Gagal memuat daftar case',
                     message:
-                        'Periksa Security Rules dan koneksi internet, lalu muat ulang halaman.',
+                        'Periksa Security Rules dan koneksi internet, lalu tekan Coba Lagi.',
                     icon: Icons.cloud_off_outlined,
+                    actionLabel: 'Coba Lagi',
+                    onAction: _cobaLagi,
                   );
                 }
 
                 final daftar = snapshot.data ?? const <CaseKatalog>[];
                 if (daftar.isEmpty) {
-                  return const EmptyState(
+                  return EmptyState(
                     title: 'Collection cases masih kosong',
-                    message:
-                        'Muat ulang halaman agar auto-seed 4 case dijalankan.',
+                    message: 'Tekan Coba Lagi untuk memuat ulang daftar case.',
                     icon: Icons.inventory_2_outlined,
+                    actionLabel: 'Coba Lagi',
+                    onAction: _cobaLagi,
                   );
                 }
 

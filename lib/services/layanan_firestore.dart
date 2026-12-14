@@ -29,12 +29,17 @@ class LayananFirestore implements LayananData {
   }) async {
     final docRef = _db.collection('users').doc(uid);
     final snap = await docRef.get();
-    final peranSaatIni = apakahAdminFirebase(email) ? 'admin' : 'pembeli';
+    final peranBootstrap = apakahAdminFirebase(email) ? 'admin' : 'pembeli';
     if (snap.exists) {
-      // Idempoten untuk field profil, tetapi peran tetap disinkronkan agar
-      // admin lama yang tersimpan sebagai 'mahasiswa' otomatis diperbaiki.
-      if (snap.data()?['peran'] != peranSaatIni) {
-        await docRef.update({'peran': peranSaatIni});
+      // Jangan pernah menurunkan admin yang ditetapkan lewat Console.
+      // Admin bootstrap tetap bisa diperbaiki bila dokumen lama masih
+      // memakai peran 'mahasiswa'/nilai lain.
+      final peranTersimpan = snap.data()?['peran'] as String?;
+      final peranAkhir = peranFirestoreAdalahAdmin(peranTersimpan)
+          ? 'admin'
+          : peranBootstrap;
+      if (peranTersimpan != peranAkhir) {
+        await docRef.update({'peran': peranAkhir});
       }
       return;
     }
@@ -45,7 +50,7 @@ class LayananFirestore implements LayananData {
       'nama_lengkap': namaBersih.isNotEmpty ? namaBersih : email.split('@').first,
       'email': email,
       'nomor_telepon': '',
-      'peran': peranSaatIni,
+      'peran': peranBootstrap,
       'dibuat_pada': FieldValue.serverTimestamp(),
     });
   }
@@ -394,11 +399,22 @@ class LayananFirestore implements LayananData {
   });
 
   @override
-  Future<void> ubahStatusPesanan(String idPesanan, String status) async {
+  Future<void> ubahStatusPesanan(
+    String idPesanan,
+    String status, {
+    String? alasan,
+  }) async {
     final statusBersih = status.trim();
     if (!daftarStatusAdmin.contains(statusBersih)) {
       throw OperasiDitolakException('Status "$status" tidak dikenal.');
     }
+    final alasanBersih = (alasan ?? '').trim();
+    if (statusBersih == statusDibatalkan && alasanBersih.length < 5) {
+      throw const OperasiDitolakException(
+        'Alasan pembatalan minimal 5 karakter.',
+      );
+    }
+
     final docRef = _db.collection('orders').doc(idPesanan);
     if (!(await docRef.get()).exists) {
       throw const OperasiDitolakException('Pesanan tidak ditemukan.');
@@ -406,6 +422,8 @@ class LayananFirestore implements LayananData {
     await docRef.update(<String, dynamic>{
       'status': statusBersih,
       'diubah_pada': FieldValue.serverTimestamp(),
+      'alasan_pembatalan':
+          statusBersih == statusDibatalkan ? alasanBersih : '',
     });
   }
 

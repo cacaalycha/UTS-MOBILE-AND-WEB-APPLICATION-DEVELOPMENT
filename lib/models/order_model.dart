@@ -80,6 +80,7 @@ class OrderModel {
     required this.shippingAddress,
     required this.paymentMethod,
     this.note = '',
+    this.alasanPembatalan = '',
   });
 
   final String id;
@@ -99,6 +100,9 @@ class OrderModel {
   final String paymentMethod;
   final String note;
 
+  /// Alasan admin saat pesanan dibatalkan (minimal 5 karakter).
+  final String alasanPembatalan;
+
   int get totalQuantity =>
       items.fold(0, (sum, item) => sum + item.quantity);
 
@@ -115,6 +119,7 @@ class OrderModel {
     shippingAddress: shippingAddress,
     paymentMethod: paymentMethod,
     note: note,
+    alasanPembatalan: alasanPembatalan,
   );
 
   Map<String, dynamic> toMap() => {
@@ -130,6 +135,7 @@ class OrderModel {
     'shippingAddress': shippingAddress,
     'paymentMethod': paymentMethod,
     'note': note,
+    'alasanPembatalan': alasanPembatalan,
   };
 
   factory OrderModel.fromMap(Map<String, dynamic> map) => OrderModel(
@@ -147,5 +153,6 @@ class OrderModel {
     shippingAddress: map['shippingAddress'] as String,
     paymentMethod: map['paymentMethod'] as String,
     note: (map['note'] as String?) ?? '',
+    alasanPembatalan: (map['alasanPembatalan'] as String?) ?? '',
   );
 }

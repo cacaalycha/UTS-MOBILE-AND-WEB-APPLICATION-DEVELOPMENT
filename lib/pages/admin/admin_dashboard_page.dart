@@ -5,10 +5,15 @@ import 'package:provider/provider.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/spacing.dart';
 import '../../core/constants/typography.dart';
+import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/product_provider.dart';
+import '../../data/data_simulasi.dart';
+import '../../services/layanan_data.dart';
+import '../../utils/metrik_bisnis.dart';
 import '../../widgets/components/buttons.dart';
+import '../../widgets/components/empty_state.dart';
 import '../../widgets/components/section_header.dart';
 
 /// Halaman Dashboard Admin.
@@ -16,11 +21,16 @@ class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({
     super.key,
     this.tampilkanPintasanFirestore = false,
+    this.layanan,
   });
 
   /// Hanya aktif pada mode Firebase, karena halaman Minggu 10 membutuhkan
   /// `Provider<LayananData>` yang tidak disediakan oleh mode mock UTS.
   final bool tampilkanPintasanFirestore;
+
+  /// Diisi router pada mode Firebase supaya KPI bisnis dibaca langsung dari
+  /// collection `orders` (semua pelanggan), bukan dari OrderProvider lokal.
+  final LayananData? layanan;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +120,8 @@ class AdminDashboardPage extends StatelessWidget {
                       );
                     },
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (layanan != null) _KpiBisnis(layanan: layanan!),
                   const SizedBox(height: AppSpacing.md),
                   SectionHeader(
                     title: 'Pesanan terbaru',
@@ -299,6 +311,147 @@ class _StatCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ringkasan KPI bisnis dari seluruh pesanan Firestore (semua pelanggan).
+class _KpiBisnis extends StatefulWidget {
+  const _KpiBisnis({required this.layanan});
+
+  final LayananData layanan;
+
+  @override
+  State<_KpiBisnis> createState() => _KpiBisnisState();
+}
+
+class _KpiBisnisState extends State<_KpiBisnis> {
+  int _percobaan = 0;
+
+  void _cobaLagi() => setState(() => _percobaan++);
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<PesananFirestore>>(
+      key: ValueKey(_percobaan),
+      stream: widget.layanan.streamSemuaPesanan(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return EmptyState(
+            title: 'KPI belum dapat dimuat',
+            message: '${snapshot.error}. Periksa koneksi lalu coba lagi.',
+            icon: Icons.cloud_off_outlined,
+            actionLabel: 'Coba Lagi',
+            onAction: _cobaLagi,
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final metrik = hitungMetrikBisnis(snapshot.data!);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionHeader(
+              title: 'Ringkasan bisnis',
+              subtitle: '${metrik.totalPesanan} pesanan dari semua pelanggan',
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 900
+                    ? 4
+                    : constraints.maxWidth >= 560
+                    ? 2
+                    : 1;
+                final cards = [
+                  _StatCard(
+                    label: 'Total omzet',
+                    value: formatRupiah(metrik.totalOmzet),
+                    icon: Icons.payments_outlined,
+                    color: AppColors.success,
+                  ),
+                  _StatCard(
+                    label: 'Perlu keputusan',
+                    value: '${metrik.menunggu}',
+                    icon: Icons.schedule_outlined,
+                    color: AppColors.pending,
+                  ),
+                  _StatCard(
+                    label: 'Tingkat selesai',
+                    value: '${metrik.tingkatPenyelesaian.toStringAsFixed(0)}%',
+                    icon: Icons.task_alt_outlined,
+                    color: AppColors.primaryDark,
+                  ),
+                  _StatCard(
+                    label: 'Dibatalkan',
+                    value: '${metrik.dibatalkan}',
+                    icon: Icons.cancel_outlined,
+                    color: AppColors.error,
+                  ),
+                ];
+                final width = columns == 1
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth -
+                            AppSpacing.sm * (columns - 1)) /
+                        columns;
+                return Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final card in cards)
+                      SizedBox(width: width, child: card),
+                  ],
+                );
+              },
+            ),
+            if (metrik.produkTerlaris.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              SectionHeader(
+                title: 'Produk terlaris',
+                subtitle: 'Unit terjual dari pesanan nyata',
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              for (final produk in metrik.produkTerlaris)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusSm,
+                      ),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            produk.namaCase,
+                            style: AppTypography.caption.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${produk.jumlah} unit · '
+                          '${formatRupiah(produk.totalHarga)}',
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

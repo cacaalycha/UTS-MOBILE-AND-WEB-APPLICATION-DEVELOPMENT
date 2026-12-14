@@ -15,15 +15,26 @@ import '../../widgets/components/empty_state.dart';
 /// [StreamBuilder] menangani tiga keadaan: waiting (loading), error
 /// (kendala koneksi / Rules), dan data (kosong atau terisi). Query cukup satu
 /// `.where('id_pengguna')`, pengurutan dilakukan di sisi Dart.
-class PesananSayaFirestorePage extends StatelessWidget {
+class PesananSayaFirestorePage extends StatefulWidget {
   const PesananSayaFirestorePage({super.key, this.layanan});
 
   /// Injeksi `LayananMemori()` untuk widget test.
   final LayananData? layanan;
 
   @override
+  State<PesananSayaFirestorePage> createState() =>
+      _PesananSayaFirestorePageState();
+}
+
+class _PesananSayaFirestorePageState
+    extends State<PesananSayaFirestorePage> {
+  int _percobaan = 0;
+
+  void _cobaLagi() => setState(() => _percobaan++);
+
+  @override
   Widget build(BuildContext context) {
-    final service = layanan ?? context.read<LayananData>();
+    final service = widget.layanan ?? context.read<LayananData>();
 
     return Scaffold(
       appBar: AppBar(
@@ -43,6 +54,7 @@ class PesananSayaFirestorePage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: StreamBuilder<List<PesananFirestore>>(
+              key: ValueKey(_percobaan),
               stream: service.streamPesananSaya(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
@@ -51,23 +63,27 @@ class PesananSayaFirestorePage extends StatelessWidget {
                 }
 
                 if (snapshot.hasError) {
-                  return const EmptyState(
+                  return EmptyState(
                     title: 'Gagal memuat pesanan',
                     message:
-                        'Periksa Security Rules request.auth != null dan koneksi internet.',
+                        'Periksa koneksi internet, lalu tekan Coba Lagi.',
                     icon: Icons.cloud_off_outlined,
+                    actionLabel: 'Coba Lagi',
+                    onAction: _cobaLagi,
                   );
                 }
 
                 final daftar =
                     snapshot.data ?? const <PesananFirestore>[];
                 if (daftar.isEmpty) {
-                  return const EmptyState(
+                  return EmptyState(
                     title: 'Belum ada pesanan',
                     message:
-                        'Buat pesanan pertama lewat Form Pesanan, lalu tekan F5 '
-                        'untuk membuktikan data bertahan di Cloud Firestore.',
+                        'Buat pesanan pertama lewat Form Pesanan, lalu tekan Coba Lagi '
+                        'untuk memuat ulang dari Cloud Firestore.',
                     icon: Icons.receipt_long_outlined,
+                    actionLabel: 'Coba Lagi',
+                    onAction: _cobaLagi,
                   );
                 }
 
@@ -228,6 +244,17 @@ class _KartuPesanan extends StatelessWidget {
             Text(
               'Catatan: ${pesanan.catatan}',
               style: AppTypography.caption.copyWith(fontSize: 13),
+            ),
+          ],
+          if (pesanan.alasanPembatalan.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Alasan pembatalan: ${pesanan.alasanPembatalan}',
+              style: AppTypography.caption.copyWith(
+                fontSize: 13,
+                color: AppColors.error,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ],

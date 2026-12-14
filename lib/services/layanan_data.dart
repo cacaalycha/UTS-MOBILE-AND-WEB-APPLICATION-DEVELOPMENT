@@ -77,7 +77,12 @@ abstract class LayananData {
   Stream<List<PesananFirestore>> streamSemuaPesanan();
 
   /// Mengubah status pesanan dari panel admin.
-  Future<void> ubahStatusPesanan(String idPesanan, String status);
+  /// Saat status `Dibatalkan`, [alasan] wajib diisi minimal 5 karakter.
+  Future<void> ubahStatusPesanan(
+    String idPesanan,
+    String status, {
+    String? alasan,
+  });
 
   /// Pesanan milik pengguna yang sedang login, real-time dan terisolasi.
   /// Query hanya memakai SATU `.where()`; urutan terbaru di-sort di Dart

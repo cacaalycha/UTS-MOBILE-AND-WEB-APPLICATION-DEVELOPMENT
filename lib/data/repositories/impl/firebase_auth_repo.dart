@@ -26,9 +26,9 @@ class FirebaseAuthRepository implements AuthRepository {
           ? (email.isEmpty ? 'Pengguna' : email.split('@').first)
           : nama,
       email: email,
-      // Firebase Auth tidak menyimpan role. Peran admin diambil dari
-      // FIREBASE_ADMIN_EMAILS (lihat lib/utils/peran_firebase.dart);
-      // akun lain tetap menjadi pembeli.
+      // Firebase Auth tidak menyimpan role. Nilai awal diambil dari
+      // FIREBASE_ADMIN_EMAILS (lihat lib/utils/peran_firebase.dart), lalu
+      // diganti oleh users/{uid}.peran setelah profil Firestore terbaca.
       role: apakahAdminFirebase(email) ? UserRole.admin : UserRole.pembeli,
     );
   }

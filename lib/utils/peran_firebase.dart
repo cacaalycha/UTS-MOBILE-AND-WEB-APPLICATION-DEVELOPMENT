@@ -33,3 +33,10 @@ bool apakahAdminFirebase(String email) {
   if (bersih.isEmpty) return false;
   return daftarEmailAdmin().any((admin) => admin == bersih);
 }
+
+/// `true` bila field `users/{uid}.peran` bernilai admin.
+///
+/// Dipakai setelah login untuk mengambil alih peran bootstrap dari email:
+/// admin yang ditetapkan lewat Firebase Console tetap dikenal aplikasi.
+bool peranFirestoreAdalahAdmin(String? peran) =>
+    (peran ?? '').trim().toLowerCase() == 'admin';

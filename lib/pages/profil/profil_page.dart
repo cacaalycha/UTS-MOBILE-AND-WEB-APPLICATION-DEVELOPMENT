@@ -13,15 +13,24 @@ import '../../services/layanan_data.dart';
 /// Pada mode Firebase, seluruh data diambil real-time dari `users/{uid}` dan
 /// jumlah pesanan dari `orders` milik uid tersebut. Pada mode prototipe,
 /// halaman tetap bisa dibuka dengan data dari [AuthProvider].
-class ProfilPage extends StatelessWidget {
+class ProfilPage extends StatefulWidget {
   const ProfilPage({super.key, this.layanan});
 
   /// Diisi router hanya saat mode Firebase aktif.
   final LayananData? layanan;
 
   @override
+  State<ProfilPage> createState() => _ProfilPageState();
+}
+
+class _ProfilPageState extends State<ProfilPage> {
+  int _percobaan = 0;
+
+  void _cobaLagi() => setState(() => _percobaan++);
+
+  @override
   Widget build(BuildContext context) {
-    final service = layanan;
+    final service = widget.layanan;
     if (service == null) return _ProfilMock();
 
     return Scaffold(
@@ -40,6 +49,7 @@ class ProfilPage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: StreamBuilder(
+              key: ValueKey(_percobaan),
               stream: service.streamProfilSaya(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
@@ -47,6 +57,8 @@ class ProfilPage extends StatelessWidget {
                     ikon: Icons.cloud_off_outlined,
                     judul: 'Profil belum dapat dimuat',
                     detail: '${snapshot.error}',
+                    actionLabel: 'Coba Lagi',
+                    onAction: _cobaLagi,
                   );
                 }
                 if (!snapshot.hasData) {
@@ -287,11 +299,15 @@ class _Pesan extends StatelessWidget {
     required this.ikon,
     required this.judul,
     required this.detail,
+    this.actionLabel,
+    this.onAction,
   });
 
   final IconData ikon;
   final String judul;
   final String detail;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -311,6 +327,14 @@ class _Pesan extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton(
+              key: const Key('tombol_coba_lagi_profil'),
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
+          ],
         ],
       ),
     );

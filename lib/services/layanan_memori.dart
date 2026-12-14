@@ -77,30 +77,28 @@ class LayananMemori implements LayananData {
       );
 
   @override
-  Future<void> ubahStatusPesanan(String idPesanan, String status) async {
+  Future<void> ubahStatusPesanan(
+    String idPesanan,
+    String status, {
+    String? alasan,
+  }) async {
     final statusBersih = status.trim();
     if (!daftarStatusAdmin.contains(statusBersih)) {
       throw OperasiDitolakException('Status "$status" tidak dikenal.');
+    }
+    final alasanBersih = (alasan ?? '').trim();
+    if (statusBersih == statusDibatalkan && alasanBersih.length < 5) {
+      throw const OperasiDitolakException(
+        'Alasan pembatalan minimal 5 karakter.',
+      );
     }
     final index = _pesanan.indexWhere((item) => item.idPesanan == idPesanan);
     if (index == -1) {
       throw const OperasiDitolakException('Pesanan tidak ditemukan.');
     }
-    final lama = _pesanan[index];
-    _pesanan[index] = PesananFirestore(
-      idPesanan: lama.idPesanan,
-      idPengguna: lama.idPengguna,
-      idCase: lama.idCase,
-      namaCase: lama.namaCase,
-      namaModelIphone: lama.namaModelIphone,
-      jumlah: lama.jumlah,
-      hargaSatuan: lama.hargaSatuan,
-      totalHarga: lama.totalHarga,
-      tanggal: lama.tanggal,
-      jam: lama.jam,
+    _pesanan[index] = _pesanan[index].copyWith(
       status: statusBersih,
-      catatan: lama.catatan,
-      dibuatPada: lama.dibuatPada,
+      alasanPembatalan: statusBersih == statusDibatalkan ? alasanBersih : '',
       diubahPada: DateTime.now(),
     );
     _kirimPesanan();
